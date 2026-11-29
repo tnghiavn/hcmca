@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch Học HK1 (2026–2027)</title>
+    <title>Lịch học HK1 (2026–2027)</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 font-sans select-none">
@@ -24,19 +24,22 @@
                 </div>
             </div>
 
-            <!-- Hàng dưới: Nút lùi/tới ngày + Hiển thị ngày đang tra cứu to rõ ở giữa -->
-            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80">
-                <button onclick="changeDay(-1)" title="Hôm qua" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-bold active:scale-95 transition">
+            <!-- Hàng dưới: Nút lùi/tới ngày + Thứ & Ngày tách 2 dòng to rõ ở giữa -->
+            <div class="flex items-stretch justify-between gap-2 pt-2.5 border-t border-slate-800/80">
+                <button onclick="changeDay(-1)" title="Hôm qua" class="px-4 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-bold flex items-center justify-center active:scale-95 transition">
                     ◀
                 </button>
 
-                <label class="relative flex-1 py-2 px-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl border border-slate-700/70 inline-flex items-center justify-center gap-2 text-sm text-white font-bold cursor-pointer transition">
-                    <span id="current-date"></span>
-                    <span class="text-xs text-emerald-400">📅</span>
+                <label class="relative flex-1 py-2 px-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl border border-slate-700/70 flex flex-col items-center justify-center cursor-pointer transition">
+                    <span id="current-day-name" class="text-xs text-slate-400 font-semibold"></span>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="current-date" class="text-lg text-white font-extrabold tracking-wide"></span>
+                        <span class="text-sm text-emerald-400">📅</span>
+                    </div>
                     <input type="date" id="date-picker" onchange="jumpToDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
                 </label>
 
-                <button onclick="changeDay(1)" title="Ngày mai" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-bold active:scale-95 transition">
+                <button onclick="changeDay(1)" title="Ngày mai" class="px-4 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-bold flex items-center justify-center active:scale-95 transition">
                     ▶
                 </button>
             </div>
@@ -209,7 +212,8 @@
             const weekNum = getWeekNumber(selectedDate);
             const jsDay = selectedDate.getDay();
 
-            document.getElementById("current-date").innerText = `${dayNames[jsDay]}, ${selectedDate.toLocaleDateString('vi-VN')}`;
+            document.getElementById("current-day-name").innerText = dayNames[jsDay];
+            document.getElementById("current-date").innerText = selectedDate.toLocaleDateString('vi-VN');
             document.getElementById("date-picker").value = toISODate(selectedDate);
             document.getElementById("current-week-title").innerText = weekNum > 0 ? `Tuần học thứ ${weekNum}` : "Ngoài học kỳ";
 
