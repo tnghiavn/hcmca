@@ -9,6 +9,19 @@ PASSWORD = os.environ.get("PASSWORD")
 BASE_URL = "https://sinhvien-hcmca.digitaledu.vn"
 SCHEDULE_URL = "https://sinhvien-hcmca.digitaledu.vn/TraCuuLichHoc/Index"
 
+def extract_date_iso(text):
+    m = re.search(r"(\d{2}/\d{2}/\d{4})", text or "")
+    if m:
+        return datetime.strptime(m.group(1), "%d/%m/%Y").strftime("%Y-%m-%d"), m.group(1)
+    return None, None
+
+def extract_periods(text):
+    m = re.search(r"Tiết:\s*([0-9\s\-]+)", text or "", re.I)
+    return m.group(1).strip() if m else "1 - 5"
+
+def clean_lecturer(text):
+    return re.sub(r"\s*\([^)]*\)", "", text or "").strip()
+
 def run():
     if not MSSV or not PASSWORD:
         raise ValueError("Thiếu biến MSSV hoặc PASSWORD trong GitHub Secrets!")
@@ -26,11 +39,9 @@ def run():
         page.goto(BASE_URL, timeout=60000)
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(1500)
-        print("URL sau khi mở trang chủ:", page.url)
 
-        # 2. Thực hiện đăng nhập nếu đang ở trang Đăng nhập hoặc ChonVaiTro có form
         if page.locator("input[type='password']").count() > 0:
-            print("2. Phát hiện ô mật khẩu, đang điền MSSV & PASSWORD...")
+            print("2. Đang đăng nhập...")
             user_input = page.locator("input[type='text']:visible, input[name*='User']:visible, input[id*='User']:visible").first
             pass_input = page.locator("input[type='password']:visible").first
             user_input.fill(MSSV)
@@ -40,71 +51,133 @@ def run():
             submit_btn.click()
             page.wait_for_load_state("networkidle")
             page.wait_for_timeout(2500)
-            print("URL sau khi bấm Đăng nhập:", page.url)
 
-        # 3. Xử lý trang Chọn Vai Trò (nếu bị chuyển tới /DangNhap/ChonVaiTro)
         if "ChonVaiTro" in page.url:
-            print("3. Đang ở trang ChonVaiTro, tìm nút chọn vai trò Sinh viên / Người học...")
+            print("3. Xử lý trang Chọn Vai Trò...")
             role_btn = page.locator("a, button, div[onclick], input[type='button'], input[type='submit']").filter(
                 has_text=re.compile(r"Sinh viên|Người học|Học viên|Đăng nhập|Tiếp tục", re.I)
             ).first
             if role_btn.count() > 0:
-                print("  => Bấm chọn:", role_btn.inner_text().strip())
                 role_btn.click(force=True)
                 page.wait_for_load_state("networkidle")
                 page.wait_for_timeout(2500)
-            else:
-                # Nếu không có nút chữ rõ ràng, in danh sách nút/link trên trang để kiểm tra
-                links = [a.inner_text().strip() for a in page.locator("a, button").all() if a.inner_text().strip()]
-                print("  Các nút trên trang ChonVaiTro:", links[:10])
 
-        # 4. Chuyển sang trang Tra cứu lịch học
         print("4. Đang mở trang TraCuuLichHoc/Index...")
         page.goto(SCHEDULE_URL, timeout=60000)
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(2000)
-        print("URL hiện tại:", page.url)
 
-        # Nếu vẫn chưa vào được TraCuuLichHoc thì thử bấm menu "Lịch học" trên giao diện
         if "TraCuuLichHoc" not in page.url:
             menu_lich = page.locator("a, span").filter(has_text=re.compile(r"Lịch học", re.I)).first
             if menu_lich.count() > 0:
                 menu_lich.click(force=True)
                 page.wait_for_load_state("networkidle")
                 page.wait_for_timeout(2000)
-                print("URL sau khi bấm menu Lịch học:", page.url)
 
-        # 5. Bấm vào tab "THÔNG BÁO LỊCH HỌC NGHỈ / BÙ / DẠY THAY"
+        # Bấm vào tab THÔNG BÁO LỊCH HỌC NGHỈ / BÙ / DẠY THAY
         candidates = page.locator("a, li, button, span").filter(
             has_text=re.compile(r"THÔNG BÁO LỊCH HỌC NGHỈ", re.I)
         )
-        print("Số phần tử khớp chữ THÔNG BÁO LỊCH HỌC NGHỈ:", candidates.count())
-
         for i in range(candidates.count()):
             el = candidates.nth(i)
             tag = el.evaluate("e => e.tagName")
             txt = el.inner_text().strip().replace("\n", " ")
             if tag in ["A", "BUTTON", "SPAN", "LI"] and len(txt) < 80:
                 el.click(force=True)
-                print(f"  => Đã bấm vào <{tag}>: {txt}")
+                print(f"5. Đã bấm vào tab: {txt}")
                 break
 
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(3500)
 
-        # 6. Quét toàn bộ bảng dữ liệu trong tab thông báo
-        rows = page.locator("table tr").all()
-        print(f"Tổng số dòng <tr> tìm thấy: {len(rows)}")
-        for row in rows:
-            cells = [c.inner_text().strip() for c in row.locator("td, th").all()]
-            if len(cells) >= 3:
-                raw_text = " | ".join(cells)
-                dates_found = re.findall(r"(\d{2}/\d{2}/\d{4})", raw_text)
-                if dates_found and not re.search(r"\d{2}/\d{2}/\d{4}\s*-\s*\d{2}/\d{2}/\d{4}", raw_text):
+        tables = page.locator("table").all()
+        print(f"6. Tìm thấy {len(tables)} bảng dữ liệu.")
+
+        for tbl in tables:
+            headers = [h.inner_text().strip().lower() for h in tbl.locator("thead th, tr:first-child th").all()]
+            header_str = " ".join(headers)
+
+            # Phân loại chính xác dựa trên tiêu đề cột đặc trưng của từng bảng
+            if "dự kiến dạy bù" in header_str:
+                table_type = "makeup"
+            elif "cán bộ dạy thay" in header_str:
+                table_type = "sub"
+            elif "thời gian học" in header_str:
+                table_type = "cancel"
+            else:
+                continue
+
+            rows = tbl.locator("tbody tr").all()
+            if not rows:
+                rows = tbl.locator("tr").all()[1:]
+
+            for row in rows:
+                cols = [c.inner_text().strip() for c in row.locator("td").all()]
+                if len(cols) < 5:
+                    continue
+
+                code = cols[1]
+                subject = cols[2]
+                orig_iso, orig_vn = extract_date_iso(cols[3])
+                orig_periods = extract_periods(cols[3])
+
+                if not orig_iso:
+                    continue
+
+                if table_type == "cancel":
+                    # Bảng Lịch học nghỉ (5 cột): STT | Mã HP | Tên môn | Thời gian học | Cán bộ giảng dạy
+                    lecturer = clean_lecturer(cols[4])
                     notices.append({
-                        "dates": [datetime.strptime(d, "%d/%m/%Y").strftime("%Y-%m-%d") for d in dates_found],
-                        "cols": cells,
-                        "raw": raw_text
+                        "type": "cancel",
+                        "code": code,
+                        "subject": subject,
+                        "orig_date": orig_iso,
+                        "orig_date_vn": orig_vn,
+                        "date": orig_iso,
+                        "periods": orig_periods,
+                        "room": "",
+                        "reason": "",
+                        "lecturer": lecturer
+                    })
+
+                elif table_type == "makeup" and len(cols) >= 8:
+                    # Bảng Lịch học dạy bù (8 cột): STT | Mã HP | Tên môn | Thời gian học | Thời gian dự kiến dạy bù | Số phòng | Lý do | Cán bộ giảng dạy
+                    makeup_iso, makeup_vn = extract_date_iso(cols[4])
+                    makeup_periods = extract_periods(cols[4])
+                    room = cols[5]
+                    reason = cols[6]
+                    lecturer = clean_lecturer(cols[7])
+
+                    notices.append({
+                        "type": "makeup",
+                        "code": code,
+                        "subject": subject,
+                        "orig_date": orig_iso,
+                        "orig_date_vn": orig_vn,
+                        "date": makeup_iso or orig_iso,
+                        "periods": makeup_periods,
+                        "room": room,
+                        "reason": reason,
+                        "lecturer": lecturer
+                    })
+
+                elif table_type == "sub" and len(cols) >= 8:
+                    # Bảng Lịch học dạy thay (8 cột): STT | Mã HP | Tên môn | Thời gian học | Số phòng | Lý do | Cán bộ giảng dạy | Cán bộ dạy thay
+                    room = cols[4]
+                    reason = cols[5]
+                    sub_lecturer = clean_lecturer(cols[7]) or clean_lecturer(cols[6])
+
+                    notices.append({
+                        "type": "sub",
+                        "code": code,
+                        "subject": subject,
+                        "orig_date": orig_iso,
+                        "orig_date_vn": orig_vn,
+                        "date": orig_iso,
+                        "periods": orig_periods,
+                        "room": room,
+                        "reason": reason,
+                        "lecturer": sub_lecturer
                     })
 
         browser.close()
