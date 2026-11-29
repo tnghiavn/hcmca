@@ -3,37 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch Học HK1 (2026–2027)</title>
+    <title>Lịch Học Cả Tuần (HK1 2026–2027)</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 font-sans select-none">
 
-    <div class="max-w-md mx-auto">
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 mb-4 shadow-lg">
-            <div class="flex justify-between items-start mb-3">
+    <div class="max-w-md mx-auto pb-8">
+        <!-- Header điều hướng tuần -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 mb-4 shadow-lg sticky top-2 z-10 backdrop-blur-md bg-slate-900/95">
+            <div class="flex justify-between items-center mb-3">
                 <div>
-                    <p id="current-date" class="text-sm text-slate-400 font-medium"></p>
-                    <h1 id="current-week" class="text-xl font-bold text-emerald-400 mt-0.5"></h1>
+                    <h1 id="current-week" class="text-xl font-bold text-emerald-400"></h1>
+                    <p id="week-range" class="text-xs text-slate-400 font-medium mt-0.5"></p>
                 </div>
-                <button id="view-toggle" onclick="toggleView()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition">
-                    Xem cả tuần
+                <button onclick="resetThisWeek()" class="px-3 py-1.5 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold active:scale-95 transition">
+                    Tuần này
                 </button>
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                <button onclick="changeOffset(-1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-medium active:scale-95 transition">
-                    ◀ Trước
+                <button onclick="changeWeek(-1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-semibold active:scale-95 transition">
+                    ◀ Tuần trước
                 </button>
-                <button onclick="resetToday()" class="px-4 py-2 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-sm font-semibold active:scale-95 transition">
-                    Hôm nay
-                </button>
-                <button onclick="changeOffset(1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-medium active:scale-95 transition">
-                    Sau ▶
+                <button onclick="changeWeek(1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-semibold active:scale-95 transition">
+                    Tuần sau ▶
                 </button>
             </div>
         </div>
 
-        <div id="schedule-container" class="space-y-3"></div>
+        <!-- Danh sách 7 ngày từ Thứ 2 đến Chủ Nhật -->
+        <div id="week-container" class="space-y-3"></div>
     </div>
 
     <script>
@@ -59,8 +58,7 @@
             { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-11-22", day: 7, periods: "1 - 5", room: "Online 6", lecturer: "Hoàng Văn Tú" }
         ];
 
-        let selectedDate = new Date();
-        let isWeekView = false;
+        let anchorDate = new Date();
         const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
         function normalizeDate(d) {
@@ -69,8 +67,16 @@
             return copy;
         }
 
-        function getWeekNumber(date) {
-            const diffDays = Math.floor((normalizeDate(date) - SEMESTER_START) / (1000 * 60 * 60 * 24));
+        function getMondayOfWeek(d) {
+            const current = normalizeDate(d);
+            const diff = current.getDay() === 0 ? -6 : 1 - current.getDay();
+            const monday = new Date(current);
+            monday.setDate(current.getDate() + diff);
+            return monday;
+        }
+
+        function getWeekNumber(monday) {
+            const diffDays = Math.floor((monday - SEMESTER_START) / (1000 * 60 * 60 * 24));
             return Math.floor(diffDays / 7) + 1;
         }
 
@@ -87,95 +93,98 @@
             });
         }
 
-        function renderCard(item, showDayLabel = null) {
-            const isOnline = item.room.toLowerCase().includes("online");
-            const roomBadge = isOnline 
-                ? "bg-sky-500/15 text-sky-400 border border-sky-500/30" 
-                : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
-            const shiftLabel = item.periods === "1 - 5" ? "Sáng • Tiết 1 - 5" : "Chiều • Tiết 6 - 10";
+        function renderWeek() {
+            const monday = getMondayOfWeek(anchorDate);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            const todayTime = normalizeDate(new Date()).getTime();
 
-            return `
-                <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm">
-                    ${showDayLabel ? `<div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">${showDayLabel}</div>` : ""}
-                    <div class="flex justify-between items-center gap-2 mb-2.5">
-                        <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-semibold rounded-lg">
-                            ${shiftLabel}
-                        </span>
-                        <span class="px-2.5 py-1 ${roomBadge} text-xs font-bold rounded-lg">
-                            ${item.room}
-                        </span>
-                    </div>
-                    <h2 class="text-base font-bold text-white leading-snug mb-1.5">${item.subject}</h2>
-                    <div class="flex justify-between items-center text-xs text-slate-400">
-                        <span>GV: ${item.lecturer}</span>
-                        <span class="text-slate-500">${item.code}</span>
-                    </div>
-                </div>
-            `;
-        }
-
-        function render() {
-            const weekNum = getWeekNumber(selectedDate);
-            const container = document.getElementById("schedule-container");
+            const weekNum = getWeekNumber(monday);
             document.getElementById("current-week").innerText = weekNum > 0 ? `Tuần học thứ ${weekNum}` : "Ngoài thời gian học kỳ";
+            document.getElementById("week-range").innerText = `Từ ${monday.toLocaleDateString('vi-VN')} đến ${sunday.toLocaleDateString('vi-VN')}`;
 
-            if (!isWeekView) {
-                const jsDay = selectedDate.getDay();
-                document.getElementById("current-date").innerText = `${dayNames[jsDay]}, ${selectedDate.toLocaleDateString('vi-VN')}`;
-                const classes = getClassesForDate(selectedDate);
+            const container = document.getElementById("week-container");
+            let html = "";
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const isToday = d.getTime() === todayTime;
+                const classes = getClassesForDate(d);
+
+                const cardBorder = isToday 
+                    ? "border-emerald-500/70 bg-slate-900 shadow-md shadow-emerald-950/30" 
+                    : "border-slate-800/80 bg-slate-900/60";
+
+                const dayHeader = `
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold ${isToday ? 'text-emerald-400' : 'text-slate-200'}">
+                                ${dayNames[d.getDay()]}
+                            </span>
+                            <span class="text-xs text-slate-400">${d.toLocaleDateString('vi-VN')}</span>
+                        </div>
+                        ${isToday ? '<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase rounded-md border border-emerald-500/30">Hôm nay</span>' : ''}
+                    </div>
+                `;
 
                 if (classes.length === 0) {
-                    container.innerHTML = `
-                        <div class="text-center py-12 bg-slate-900/50 rounded-2xl border border-slate-800/60">
-                            <p class="text-slate-400 text-sm">Không có lịch học trong ngày này.</p>
-                        </div>`;
-                    return;
+                    html += `
+                        <div class="p-3.5 rounded-2xl border ${cardBorder}">
+                            ${dayHeader}
+                            <p class="text-xs text-slate-500 italic">Trống lịch</p>
+                        </div>
+                    `;
+                } else {
+                    const classesHtml = classes.map(item => {
+                        const isOnline = item.room.toLowerCase().includes("online");
+                        const roomBadge = isOnline 
+                            ? "bg-sky-500/15 text-sky-400 border border-sky-500/30" 
+                            : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+                        const shiftLabel = item.periods === "1 - 5" ? "Sáng • Tiết 1 - 5" : "Chiều • Tiết 6 - 10";
+
+                        return `
+                            <div class="mt-2 pt-2.5 border-t border-slate-800/80 first:mt-0 first:pt-0 first:border-t-0">
+                                <div class="flex justify-between items-center gap-2 mb-1.5">
+                                    <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[11px] font-semibold rounded-md">
+                                        ${shiftLabel}
+                                    </span>
+                                    <span class="px-2 py-0.5 ${roomBadge} text-[11px] font-bold rounded-md">
+                                        ${item.room}
+                                    </span>
+                                </div>
+                                <h2 class="text-sm font-bold text-white leading-snug mb-1">${item.subject}</h2>
+                                <div class="flex justify-between items-center text-[11px] text-slate-400">
+                                    <span>GV: ${item.lecturer}</span>
+                                    <span class="text-slate-500">${item.code}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+
+                    html += `
+                        <div class="p-4 rounded-2xl border ${cardBorder}">
+                            ${dayHeader}
+                            <div class="space-y-2.5 mt-2">${classesHtml}</div>
+                        </div>
+                    `;
                 }
-                container.innerHTML = classes.map(c => renderCard(c)).join("");
-            } else {
-                const current = normalizeDate(selectedDate);
-                const diffToMonday = current.getDay() === 0 ? -6 : 1 - current.getDay();
-                const monday = new Date(current);
-                monday.setDate(current.getDate() + diffToMonday);
-                const sunday = new Date(monday);
-                sunday.setDate(monday.getDate() + 6);
-
-                document.getElementById("current-date").innerText = `Từ ${monday.toLocaleDateString('vi-VN')} đến ${sunday.toLocaleDateString('vi-VN')}`;
-
-                let html = "";
-                for (let i = 0; i < 7; i++) {
-                    const d = new Date(monday);
-                    d.setDate(monday.getDate() + i);
-                    const dayClasses = getClassesForDate(d);
-                    dayClasses.forEach(c => {
-                        html += renderCard(c, `${dayNames[d.getDay()]} (${d.toLocaleDateString('vi-VN')})`);
-                    });
-                }
-
-                container.innerHTML = html || `
-                    <div class="text-center py-12 bg-slate-900/50 rounded-2xl border border-slate-800/60">
-                        <p class="text-slate-400 text-sm">Tuần này không có lịch học.</p>
-                    </div>`;
             }
+
+            container.innerHTML = html;
         }
 
-        function toggleView() {
-            isWeekView = !isWeekView;
-            document.getElementById("view-toggle").innerText = isWeekView ? "Xem theo ngày" : "Xem cả tuần";
-            render();
+        function changeWeek(offset) {
+            anchorDate.setDate(anchorDate.getDate() + offset * 7);
+            renderWeek();
         }
 
-        function changeOffset(step) {
-            selectedDate.setDate(selectedDate.getDate() + (isWeekView ? step * 7 : step));
-            render();
+        function resetThisWeek() {
+            anchorDate = new Date();
+            renderWeek();
         }
 
-        function resetToday() {
-            selectedDate = new Date();
-            render();
-        }
-
-        render();
+        renderWeek();
     </script>
 </body>
 </html>
