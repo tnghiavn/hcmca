@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch học HK1 (2026–2027)</title>
+    <title>Lịch Học HK1 (2026–2027)</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 font-sans select-none">
@@ -112,6 +112,20 @@
             selector.innerHTML = optionsHtml;
         }
 
+        function formatMakeupNote(origDateVn, rawReason) {
+            const reason = (rawReason || "").trim();
+            if (!reason) return `Bù cho ngày ${origDateVn}`;
+
+            if (/^(dạy|giảng)\s*bù\s*cho\s*ngày/i.test(reason)) {
+                return reason
+                    .replace(/^(dạy|giảng)\s*bù\s*cho\s*ngày(\s*nghỉ)?/i, "Bù cho ngày")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            return `Bù cho ngày ${origDateVn} do ${reason}`;
+        }
+
         function getClassesForDate(date) {
             const target = normalizeDate(date);
             const targetStr = toISODate(target);
@@ -125,46 +139,50 @@
                 return target >= start && target <= end;
             });
 
-            const dayNotices = LIVE_NOTICES.filter(n => (n.dates || []).includes(targetStr));
-
             const result = baseList.map(item => {
-                const matched = dayNotices.find(n => {
-                    const rawLower = n.raw.toLowerCase();
-                    return rawLower.includes(item.subject.toLowerCase()) || rawLower.includes(item.code.toLowerCase());
-                });
+                const matchedCancel = LIVE_NOTICES.find(n =>
+                    (n.type === "cancel" || n.type === "sub") &&
+                    n.date === targetStr &&
+                    (n.code === item.code || n.subject.toLowerCase() === item.subject.toLowerCase())
+                );
 
-                if (matched) {
-                    const rawLower = matched.raw.toLowerCase();
-                    const isCancelled = rawLower.includes("nghỉ") && (matched.dates[0] === targetStr || !rawLower.includes("bù"));
+                if (matchedCancel) {
+                    const isSub = matchedCancel.type === "sub";
+                    // Tìm xem buổi nghỉ này đã có dòng dạy bù ghi lý do chưa
+                    const linkedMakeup = LIVE_NOTICES.find(m =>
+                        m.type === "makeup" &&
+                        m.orig_date === targetStr &&
+                        (m.code === item.code || m.subject.toLowerCase() === item.subject.toLowerCase())
+                    );
+                    const finalReason = matchedCancel.reason || (linkedMakeup ? linkedMakeup.reason : "");
+
                     return {
                         ...item,
-                        isCancelled: isCancelled,
-                        note: matched.raw
+                        lecturer: isSub && matchedCancel.lecturer ? matchedCancel.lecturer : item.lecturer,
+                        room: matchedCancel.room || item.room,
+                        isCancelled: !isSub,
+                        isSub: isSub,
+                        note: finalReason
                     };
                 }
-                return { ...item, isCancelled: false };
+                return { ...item, isCancelled: false, isMakeup: false, isSub: false };
             });
 
-            dayNotices.forEach(n => {
-                const rawLower = n.raw.toLowerCase();
-                if (rawLower.includes("bù")) {
-                    const makeupDate = n.dates.length >= 2 ? n.dates[1] : n.dates[0];
-                    if (makeupDate === targetStr) {
-                        const alreadyInList = result.some(r => rawLower.includes(r.subject.toLowerCase()));
-                        if (!alreadyInList) {
-                            const matchedSubject = BASE_SCHEDULE.find(b => rawLower.includes(b.subject.toLowerCase()) || rawLower.includes(b.code.toLowerCase()));
-                            result.push({
-                                subject: matchedSubject ? matchedSubject.subject : "Lịch học bù",
-                                code: matchedSubject ? matchedSubject.code : "",
-                                periods: matchedSubject ? matchedSubject.periods : "Theo thông báo",
-                                room: matchedSubject ? matchedSubject.room : "Xem ghi chú",
-                                lecturer: matchedSubject ? matchedSubject.lecturer : "",
-                                isCancelled: false,
-                                isMakeup: true,
-                                note: n.raw
-                            });
-                        }
-                    }
+            const makeupsToday = LIVE_NOTICES.filter(n => n.type === "makeup" && n.date === targetStr);
+            makeupsToday.forEach(m => {
+                const exists = result.some(r => r.isMakeup && r.code === m.code && r.periods === m.periods);
+                if (!exists) {
+                    result.push({
+                        subject: m.subject,
+                        code: m.code,
+                        periods: m.periods || "1 - 5",
+                        room: m.room,
+                        lecturer: m.lecturer,
+                        isCancelled: false,
+                        isMakeup: true,
+                        isSub: false,
+                        note: formatMakeupNote(m.orig_date_vn, m.reason)
+                    });
                 }
             });
 
@@ -179,11 +197,18 @@
                 ? "bg-sky-500/15 text-sky-400 border border-sky-500/30"
                 : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
 
-            const statusBadge = item.isCancelled
-                ? `<span class="shrink-0 px-3 py-0.5 bg-rose-500/15 text-rose-500 border-2 border-rose-500 text-xs font-extrabold uppercase tracking-wider rounded-lg">NGHỈ</span>`
-                : (item.isMakeup
-                    ? `<span class="shrink-0 px-2.5 py-0.5 bg-sky-500/15 text-sky-400 border border-sky-500/50 text-xs font-bold uppercase tracking-wider rounded-lg">HỌC BÙ</span>`
-                    : "");
+            let statusBadge = "";
+            if (item.isCancelled) {
+                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-rose-500/15 text-rose-500 border-2 border-rose-500 text-xs font-extrabold uppercase tracking-wider rounded-lg">NGHỈ</span>`;
+            } else if (item.isMakeup) {
+                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-emerald-500/15 text-emerald-400 border-2 border-emerald-500 text-xs font-extrabold uppercase tracking-wider rounded-lg">HỌC BÙ</span>`;
+            } else if (item.isSub) {
+                statusBadge = `<span class="shrink-0 px-2.5 py-0.5 bg-amber-500/15 text-amber-400 border border-amber-500 text-xs font-bold uppercase tracking-wider rounded-lg">DẠY THAY</span>`;
+            }
+
+            const noteColor = item.isCancelled
+                ? "text-rose-400"
+                : (item.isMakeup ? "text-emerald-400" : "text-amber-400");
 
             return `
                 <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm">
@@ -203,7 +228,7 @@
                         <span>GV: ${item.lecturer}</span>
                         <span class="text-slate-500">${item.code}</span>
                     </div>
-                    ${item.note ? `<div class="mt-2.5 pt-2 border-t border-slate-800 text-xs ${item.isCancelled ? 'text-rose-400' : 'text-amber-400'} font-medium">ℹ ${item.note}</div>` : ""}
+                    ${item.note ? `<div class="mt-2.5 pt-2 border-t border-slate-800 text-xs ${noteColor} font-medium leading-relaxed">${item.note}</div>` : ""}
                 </div>
             `;
         }
