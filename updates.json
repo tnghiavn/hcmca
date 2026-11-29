@@ -1,4 +1,125 @@
 {
-  "updated_at": "00:39 ngày 30/11/2026",
-  "notices": []
+  "updated_at": "00:48 ngày 30/11/2026",
+  "notices": [
+    {
+      "type": "cancel",
+      "code": "0126000214",
+      "subject": "Văn hóa chính trị",
+      "orig_date": "2026-09-15",
+      "orig_date_vn": "15/09/2026",
+      "date": "2026-09-15",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Nguyễn Thị Thanh Huyền"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000214",
+      "subject": "Văn hóa chính trị",
+      "orig_date": "2026-10-13",
+      "orig_date_vn": "13/10/2026",
+      "date": "2026-10-13",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Nguyễn Thị Thanh Huyền"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000216",
+      "subject": "Chính trị học so sánh",
+      "orig_date": "2026-09-14",
+      "orig_date_vn": "14/09/2026",
+      "date": "2026-09-14",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000216",
+      "subject": "Chính trị học so sánh",
+      "orig_date": "2026-09-21",
+      "orig_date_vn": "21/09/2026",
+      "date": "2026-09-21",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000436",
+      "subject": "Xử lý tình huống chính trị",
+      "orig_date": "2026-11-18",
+      "orig_date_vn": "18/11/2026",
+      "date": "2026-11-18",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000436",
+      "subject": "Xử lý tình huống chính trị",
+      "orig_date": "2026-11-27",
+      "orig_date_vn": "27/11/2026",
+      "date": "2026-11-27",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "makeup",
+      "code": "0126000214",
+      "subject": "Văn hóa chính trị",
+      "orig_date": "2026-09-15",
+      "orig_date_vn": "15/09/2026",
+      "date": "2026-10-20",
+      "periods": "1 - 5",
+      "room": "Online 1",
+      "reason": "Dạy bù cho ngày 15/9/2026 vì GV đi học lớp kiểm định giáo dục",
+      "lecturer": "Nguyễn Thị Thanh Huyền"
+    },
+    {
+      "type": "makeup",
+      "code": "0126000214",
+      "subject": "Văn hóa chính trị",
+      "orig_date": "2026-10-13",
+      "orig_date_vn": "13/10/2026",
+      "date": "2026-10-27",
+      "periods": "1 - 5",
+      "room": "Online 1",
+      "reason": "Dạy bù cho ngày nghỉ 13/10/2026 do GV bận công việc gia đình",
+      "lecturer": "Nguyễn Thị Thanh Huyền"
+    },
+    {
+      "type": "makeup",
+      "code": "0126000216",
+      "subject": "Chính trị học so sánh",
+      "orig_date": "2026-09-14",
+      "orig_date_vn": "14/09/2026",
+      "date": "2026-10-26",
+      "periods": "1 - 5",
+      "room": "Hội trường A3-1",
+      "reason": "Học kiểm định",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "makeup",
+      "code": "0126000216",
+      "subject": "Chính trị học so sánh",
+      "orig_date": "2026-09-21",
+      "orig_date_vn": "21/09/2026",
+      "date": "2026-10-19",
+      "periods": "1 - 5",
+      "room": "Hội trường A3-1",
+      "reason": "giảng bù cho ngày 21/9/2026 tham gia Lễ khai giảng năm học 2026-2027",
+      "lecturer": "Hoàng Văn Tú"
+    }
+  ]
 }
