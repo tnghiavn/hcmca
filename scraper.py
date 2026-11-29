@@ -22,55 +22,39 @@ def clean_lecturer(text):
     return re.sub(r"\s*\([^)]*\)", "", text or "").strip()
 
 def try_login_or_select_role(page):
-    # Thực hiện tối đa 4 bước chuyển trang (Chọn vai trò -> Nhập tài khoản -> Chọn vai trò -> Vào cổng)
     for step in range(4):
         page.wait_for_timeout(1500)
         url = page.url
         print(f"  [Bước {step+1}] URL: {url}")
 
-        if "TraCuuLichHoc" in url and page.locator("text=LỊCH HỌC").count() > 0:
+        # Nếu đã vào bên trong cổng SinhVien hoặc TraCuuLichHoc (không còn ở trang DangNhap) => Đăng nhập thành công!
+        if "DangNhap" not in url and ("/SinhVien" in url or "TraCuuLichHoc" in url):
+            print("  => Đăng nhập thành công!")
             return True
 
-        # Trường hợp 1: Có ô nhập mật khẩu trên trang
-        if page.locator("input[type='password']").count() > 0:
-            print("  => Phát hiện form đăng nhập, đang điền MSSV & PASSWORD...")
-            user_input = page.locator("input[type='text'], input[name*='User'], input[id*='User'], input[name*='Ma'], input[id*='Ma']").first
-            pass_input = page.locator("input[type='password']").first
+        # Trường hợp 1: Đang ở trang LoginSinhVien (có ô nhập mật khẩu hiển thị)
+        if page.locator("input[type='password']:visible").count() > 0:
+            print("  => Đang điền MSSV & PASSWORD...")
+            user_input = page.locator("input[type='text']:visible, input[name*='User']:visible, input[id*='User']:visible, input[name*='Ma']:visible, input[id*='Ma']:visible").first
+            pass_input = page.locator("input[type='password']:visible").first
             user_input.fill(MSSV)
             pass_input.fill(PASSWORD)
 
-            submit_btn = page.locator("button[type='submit'], input[type='submit'], button:has-text('Đăng nhập'), a:has-text('Đăng nhập')").first
+            submit_btn = page.locator("button[type='submit']:visible, input[type='submit']:visible, button:has-text('Đăng nhập'):visible, a:has-text('Đăng nhập'):visible").first
             submit_btn.click(force=True)
             page.wait_for_load_state("networkidle")
             continue
 
         # Trường hợp 2: Đang ở trang Chọn Vai Trò (ChonVaiTro)
-        if "ChonVaiTro" in url or "DangNhap" in url:
-            print("  => Đang ở trang Chọn vai trò / Đăng nhập, tìm thẻ Người học / Sinh viên...")
-            # Tìm mọi phần tử có thể bấm chứa chữ Người học / Sinh viên / Học viên
-            role_target = page.locator("a, button, div, span, img").filter(
-                has_text=re.compile(r"Người học|Sinh viên|Học viên", re.I)
+        if "ChonVaiTro" in url:
+            print("  => Đang chọn vai trò Sinh viên...")
+            role_target = page.locator("a, button, div, span").filter(
+                has_text=re.compile(r"Sinh viên", re.I)
             ).last
-
             if role_target.count() > 0:
-                print("  => Bấm vào:", role_target.inner_text().strip().replace("\n", " ")[:50])
                 role_target.click(force=True)
                 page.wait_for_load_state("networkidle")
                 continue
-            else:
-                # In ra tất cả link/nút có trên trang để nhận diện chính xác
-                items = []
-                for el in page.locator("a, button, input[type='button'], input[type='submit']").all():
-                    txt = (el.inner_text() or el.get_attribute("value") or el.get_attribute("href") or "").strip()
-                    if txt:
-                        items.append(txt)
-                print("  => Danh sách nút/link trên trang:", items)
-                # Nếu có link chứa DangNhap hoặc NguoiHoc trong href thì bấm luôn
-                href_btn = page.locator("a[href*='NguoiHoc'], a[href*='SinhVien'], a[href*='Login'], a[href*='DangNhap']").first
-                if href_btn.count() > 0:
-                    href_btn.click(force=True)
-                    page.wait_for_load_state("networkidle")
-                    continue
         break
     return False
 
@@ -87,21 +71,20 @@ def run():
         context = browser.new_context(viewport={"width": 1280, "height": 800})
         page = context.new_page()
 
-        print("1. Đang mở trang Tra cứu lịch học...")
+        print("1. Đang mở cổng sinh viên...")
         page.goto(SCHEDULE_URL, timeout=60000)
         page.wait_for_load_state("networkidle")
 
-        # Xử lý đăng nhập & chọn vai trò
         try_login_or_select_role(page)
 
-        # Điều hướng lại vào trang Tra cứu lịch học sau khi đã có phiên đăng nhập
+        # Điều hướng thẳng sang trang Tra cứu lịch học
         if "TraCuuLichHoc" not in page.url:
-            print("2. Điều hướng lại tới TraCuuLichHoc/Index...")
+            print("2. Đang mở trang TraCuuLichHoc/Index...")
             page.goto(SCHEDULE_URL, timeout=60000)
             page.wait_for_load_state("networkidle")
-            try_login_or_select_role(page)
+            page.wait_for_timeout(2000)
 
-        print("3. URL cuối cùng trước khi quét:", page.url)
+        print("3. URL hiện tại:", page.url)
 
         # Bấm vào tab THÔNG BÁO LỊCH HỌC NGHỈ / BÙ / DẠY THAY
         candidates = page.locator("a, li, button, span").filter(
