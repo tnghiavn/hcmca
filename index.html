@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Học HK1 (2026–2027)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 font-sans select-none">
+
+    <div class="max-w-md mx-auto">
+        <!-- Header điều hướng -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 mb-4 shadow-lg">
+            <div class="flex justify-between items-start mb-3">
+                <div>
+                    <p id="current-date" class="text-sm text-slate-400 font-medium"></p>
+                    <h1 id="current-week" class="text-xl font-bold text-emerald-400 mt-0.5"></h1>
+                </div>
+                <button id="view-toggle" onclick="toggleView()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition">
+                    Xem cả tuần
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <button onclick="changeOffset(-1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-medium active:scale-95 transition">
+                    ◀ Trước
+                </button>
+                <button onclick="resetToday()" class="px-4 py-2 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-sm font-semibold active:scale-95 transition">
+                    Hôm nay
+                </button>
+                <button onclick="changeOffset(1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-medium active:scale-95 transition">
+                    Sau ▶
+                </button>
+            </div>
+        </div>
+
+        <!-- Khu vực hiển thị lịch học -->
+        <div id="schedule-container" class="space-y-3"></div>
+    </div>
+
+    <script>
+        // Ngày Thứ Hai của Tuần 1 (31/08/2026) để tính số thứ tự tuần
+        const SEMESTER_START = new Date("2026-08-31T00:00:00");
+
+        // Toàn bộ dữ liệu 8 học phần HK1 (2026 - 2027)
+        const SCHEDULE_DATA = [
+            // 1. Địa chính trị thế giới
+            { subject: "Địa chính trị thế giới", code: "0126000225", start: "2026-11-16", end: "2026-11-22", day: 3, periods: "1 - 5", room: "Hội trường B3-5", lecturer: "Hoàng Văn Tú" },
+            { subject: "Địa chính trị thế giới", code: "0126000225", start: "2026-11-30", end: "2027-01-03", day: 3, periods: "1 - 5", room: "Hội trường B3-5", lecturer: "Hoàng Văn Tú" },
+
+            // 2. Xử lý tình huống chính trị
+            { subject: "Xử lý tình huống chính trị", code: "0126000436", start: "2026-11-16", end: "2026-12-20", day: 4, periods: "1 - 5", room: "Hội trường B4-1", lecturer: "Hoàng Văn Tú" },
+            { subject: "Xử lý tình huống chính trị", code: "0126000436", start: "2026-11-23", end: "2026-12-20", day: 6, periods: "1 - 5", room: "Hội trường B4-1", lecturer: "Hoàng Văn Tú" },
+
+            // 3. Chính trị học so sánh
+            { subject: "Chính trị học so sánh", code: "0126000216", start: "2026-09-07", end: "2026-10-18", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
+            { subject: "Chính trị học so sánh", code: "0126000216", start: "2026-10-19", end: "2026-10-25", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
+            { subject: "Chính trị học so sánh", code: "0126000216", start: "2026-10-26", end: "2026-11-01", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
+
+            // 4. Lịch sử các đảng chính trị trên thế giới
+            { subject: "Lịch sử các đảng chính trị trên thế giới", code: "0126000438", start: "2026-11-16", end: "2026-12-27", day: 5, periods: "6 - 10", room: "Hội trường B2-1", lecturer: "Trần Hải Hà" },
+
+            // 5. Thể chế chính trị thế giới đương đại
+            { subject: "Thể chế chính trị thế giới đương đại", code: "0126000435", start: "2026-08-31", end: "2026-10-04", day: 6, periods: "1 - 5", room: "Hội trường A2-3", lecturer: "Hoàng Văn Tú" },
+            { subject: "Thể chế chính trị thế giới đương đại", code: "0126000435", start: "2026-09-07", end: "2026-10-04", day: 4, periods: "1 - 5", room: "Hội trường A2-3", lecturer: "Hoàng Văn Tú" },
+
+            // 6. Văn hóa chính trị
+            { subject: "Văn hóa chính trị", code: "0126000214", start: "2026-09-07", end: "2026-10-18", day: 3, periods: "1 - 5", room: "Online 3", lecturer: "Nguyễn Thị Thanh Huyền" },
+            { subject: "Văn hóa chính trị", code: "0126000214", start: "2026-10-19", end: "2026-10-25", day: 3, periods: "1 - 5", room: "Online 1", lecturer: "Nguyễn Thị Thanh Huyền" },
+            { subject: "Văn hóa chính trị", code: "0126000214", start: "2026-10-26", end: "2026-11-01", day: 3, periods: "1 - 5", room: "Online 1", lecturer: "Nguyễn Thị Thanh Huyền" },
+
+            // 7. Xã hội học chính trị
+            { subject: "Xã hội học chính trị", code: "0126000215", start: "2026-08-31", end: "2026-10-11", day: 5, periods: "1 - 5", room: "Hội trường A2-1", lecturer: "Ngô Văn Huấn" },
+
+            // 8. Quyền lực chính trị
+            { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-12-20", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
+            { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-23", end: "2026-12-13", day: 7, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
+            { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-11-22", day: 7, periods: "1 - 5", room: "Online 6", lecturer: "Hoàng Văn Tú" }
+        ];
+
+        let selectedDate = new Date();
+        let isWeekView = false;
+        const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+
+        function normalizeDate(d) {
+            const copy = new Date(d);
+            copy.setHours(0, 0, 0, 0);
+            return copy;
+        }
+
+        function getWeekNumber(date) {
+            const diffDays = Math.floor((normalizeDate(date) - SEMESTER_START) / (1000 * 60 * 60 * 24));
+            return Math.floor(diffDays / 7) + 1;
+        }
+
+        function getClassesForDate(date) {
+            const target = normalizeDate(date);
+            const jsDay = target.getDay();
+            const vnDay = jsDay === 0 ? 8 : jsDay + 1;
+
+            return SCHEDULE_DATA.filter(item => {
+                if (item.day !== vnDay) return false;
+                const start = new Date(item.start + "T00:00:00");
+                const end = new Date(item.end + "T23:59:59");
+                return target >= start && target <= end;
+            });
+        }
+
+        function renderCard(item, showDayLabel = null) {
+            const isOnline = item.room.toLowerCase().includes("online");
+            const roomBadge = isOnline 
+                ? "bg-sky-500/15 text-sky-400 border border-sky-500/30" 
+                : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+            const shiftLabel = item.periods === "1 - 5" ? "Sáng • Tiết 1 - 5" : "Chiều • Tiết 6 - 10";
+
+            return `
+                <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm">
+                    ${showDayLabel ? `<div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">${showDayLabel}</div>` : ""}
+                    <div class="flex justify-between items-center gap-2 mb-2.5">
+                        <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-semibold rounded-lg">
+                            ${shiftLabel}
+                        </span>
+                        <span class="px-2.5 py-1 ${roomBadge} text-xs font-bold rounded-lg">
+                            ${item.room}
+                        </span>
+                    </div>
+                    <h2 class="text-base font-bold text-white leading-snug mb-1.5">${item.subject}</h2>
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <span>GV: ${item.lecturer}</span>
+                        <span class="text-slate-500">${item.code}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const weekNum = getWeekNumber(selectedDate);
+            const container = document.getElementById("schedule-container");
+            document.getElementById("current-week").innerText = weekNum > 0 ? `Tuần học thứ ${weekNum}` : "Ngoài thời gian học kỳ";
+
+            if (!isWeekView) {
+                const jsDay = selectedDate.getDay();
+                document.getElementById("current-date").innerText = `${dayNames[jsDay]},${selectedDate.toLocaleDateString('vi-VN')}`;
+                const classes = getClassesForDate(selectedDate);
+
+                if (classes.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-12 bg-slate-900/50 rounded-2xl border border-slate-800/60">
+                            <p class="text-slate-400 text-sm">Không có lịch học trong ngày này.</p>
+                        </div>`;
+                    return;
+                }
+                container.innerHTML = classes.map(c => renderCard(c)).join("");
+            } else {
+                // Tìm ngày Thứ Hai của tuần đang chọn
+                const current = normalizeDate(selectedDate);
+                const diffToMonday = current.getDay() === 0 ? -6 : 1 - current.getDay();
+                const monday = new Date(current);
+                monday.setDate(current.getDate() + diffToMonday);
+                const sunday = new Date(monday);
+                sunday.setDate(monday.getDate() + 6);
+
+                document.getElementById("current-date").innerText = `Từ ${monday.toLocaleDateString('vi-VN')} đến ${sunday.toLocaleDateString('vi-VN')}`;
+
+                let html = "";
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(monday);
+                    d.setDate(monday.getDate() + i);
+                    const dayClasses = getClassesForDate(d);
+                    dayClasses.forEach(c => {
+                        html += renderCard(c, `${dayNames[d.getDay()]} (${d.toLocaleDateString('vi-VN')})`);
+                    });
+                }
+
+                container.innerHTML = html || `
+                    <div class="text-center py
