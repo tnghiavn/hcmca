@@ -11,29 +11,33 @@
     <div class="max-w-md mx-auto">
         <!-- Header điều hướng -->
         <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 mb-4 shadow-lg">
+            <!-- Hàng trên: Tiêu đề Tuần + Nút Hôm nay + Dropdown chọn Tuần -->
             <div class="flex justify-between items-center gap-2 mb-3">
-                <div>
-                    <label class="relative inline-flex items-center gap-1.5 text-sm text-slate-400 font-medium cursor-pointer hover:text-slate-200 transition">
-                        <span id="current-date"></span>
-                        <span class="text-xs text-emerald-400">📅</span>
-                        <input type="date" id="date-picker" onchange="jumpToDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
-                    </label>
-                    <h1 id="current-week-title" class="text-xl font-bold text-emerald-400 mt-0.5"></h1>
-                </div>
+                <h1 id="current-week-title" class="text-xl font-bold text-emerald-400"></h1>
 
-                <select id="week-selector" onchange="jumpToWeek(this.value)" class="bg-slate-800 text-slate-100 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
-                </select>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="resetToday()" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold active:scale-95 transition">
+                        Hôm nay
+                    </button>
+                    <select id="week-selector" onchange="jumpToWeek(this.value)" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                    </select>
+                </div>
             </div>
 
+            <!-- Hàng dưới: Nút lùi/tới ngày + Hiển thị ngày đang tra cứu to rõ ở giữa -->
             <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80">
-                <button onclick="changeDay(-1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-semibold active:scale-95 transition">
-                    ◀ Hôm qua
+                <button onclick="changeDay(-1)" title="Hôm qua" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-bold active:scale-95 transition">
+                    ◀
                 </button>
-                <button onclick="resetToday()" class="px-4 py-2 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold active:scale-95 transition">
-                    Hôm nay
-                </button>
-                <button onclick="changeDay(1)" class="flex-1 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-semibold active:scale-95 transition">
-                    Ngày mai ▶
+
+                <label class="relative flex-1 py-2 px-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl border border-slate-700/70 inline-flex items-center justify-center gap-2 text-sm text-white font-bold cursor-pointer transition">
+                    <span id="current-date"></span>
+                    <span class="text-xs text-emerald-400">📅</span>
+                    <input type="date" id="date-picker" onchange="jumpToDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                </label>
+
+                <button onclick="changeDay(1)" title="Ngày mai" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-xs font-bold active:scale-95 transition">
+                    ▶
                 </button>
             </div>
         </div>
@@ -71,7 +75,7 @@
             { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-11-22", day: 7, periods: "1 - 5", room: "Online 6", lecturer: "Hoàng Văn Tú" }
         ];
 
-        let LIVE_UPDATES = { synced_ranges: [], classes: [], notices: [] };
+        let LIVE_NOTICES = [];
         let selectedDate = new Date();
         const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
@@ -105,66 +109,63 @@
             selector.innerHTML = optionsHtml;
         }
 
-        function getBaseClasses(target) {
+        function getClassesForDate(date) {
+            const target = normalizeDate(date);
+            const targetStr = toISODate(target);
             const jsDay = target.getDay();
             const vnDay = jsDay === 0 ? 8 : jsDay + 1;
-            return BASE_SCHEDULE.filter(item => {
+
+            const baseList = BASE_SCHEDULE.filter(item => {
                 if (item.day !== vnDay) return false;
                 const start = new Date(item.start + "T00:00:00");
                 const end = new Date(item.end + "T23:59:59");
                 return target >= start && target <= end;
             });
-        }
 
-        function getClassesForDate(date) {
-            const target = normalizeDate(date);
-            const targetStr = toISODate(target);
-            const baseList = getBaseClasses(target);
-            const dayNotices = (LIVE_UPDATES.notices || []).filter(n => n.date === targetStr);
+            const dayNotices = LIVE_NOTICES.filter(n => (n.dates || []).includes(targetStr));
 
-            const isSyncedRange = (LIVE_UPDATES.synced_ranges || []).some(r => targetStr >= r.start && targetStr <= r.end);
-
-            if (!isSyncedRange) {
-                return baseList.map(b => ({ ...b, isCancelled: false }));
-            }
-
-            const liveList = (LIVE_UPDATES.classes || []).filter(item => item.date === targetStr);
-            const finalClasses = [];
-
-            liveList.forEach(liveItem => {
-                const noteLower = (liveItem.note || "").toLowerCase();
-                const roomLower = (liveItem.room || "").toLowerCase();
-                const isCancelled = noteLower.includes("nghỉ") || roomLower.includes("nghỉ");
-                const isMakeup = noteLower.includes("bù") || (liveItem.type || "").toLowerCase().includes("bù");
-
-                finalClasses.push({
-                    ...liveItem,
-                    isCancelled: isCancelled,
-                    isMakeup: isMakeup
+            const result = baseList.map(item => {
+                const matched = dayNotices.find(n => {
+                    const rawLower = n.raw.toLowerCase();
+                    return rawLower.includes(item.subject.toLowerCase()) || rawLower.includes(item.code.toLowerCase());
                 });
+
+                if (matched) {
+                    const rawLower = matched.raw.toLowerCase();
+                    const isCancelled = rawLower.includes("nghỉ") && (matched.dates[0] === targetStr || !rawLower.includes("bù"));
+                    return {
+                        ...item,
+                        isCancelled: isCancelled,
+                        note: matched.raw
+                    };
+                }
+                return { ...item, isCancelled: false };
             });
 
-            baseList.forEach(baseItem => {
-                const stillExists = liveList.some(liveItem =>
-                    liveItem.code.includes(baseItem.code) ||
-                    baseItem.code.includes(liveItem.code) ||
-                    liveItem.subject.toLowerCase().trim() === baseItem.subject.toLowerCase().trim()
-                );
-
-                if (!stillExists) {
-                    const matchedNotice = dayNotices.find(n =>
-                        n.raw.toLowerCase().includes(baseItem.subject.toLowerCase()) ||
-                        n.raw.includes(baseItem.code)
-                    );
-                    finalClasses.push({
-                        ...baseItem,
-                        isCancelled: true,
-                        note: matchedNotice ? matchedNotice.raw : ""
-                    });
+            dayNotices.forEach(n => {
+                const rawLower = n.raw.toLowerCase();
+                if (rawLower.includes("bù")) {
+                    const makeupDate = n.dates.length >= 2 ? n.dates[1] : n.dates[0];
+                    if (makeupDate === targetStr) {
+                        const alreadyInList = result.some(r => rawLower.includes(r.subject.toLowerCase()));
+                        if (!alreadyInList) {
+                            const matchedSubject = BASE_SCHEDULE.find(b => rawLower.includes(b.subject.toLowerCase()) || rawLower.includes(b.code.toLowerCase()));
+                            result.push({
+                                subject: matchedSubject ? matchedSubject.subject : "Lịch học bù",
+                                code: matchedSubject ? matchedSubject.code : "",
+                                periods: matchedSubject ? matchedSubject.periods : "Theo thông báo",
+                                room: matchedSubject ? matchedSubject.room : "Xem ghi chú",
+                                lecturer: matchedSubject ? matchedSubject.lecturer : "",
+                                isCancelled: false,
+                                isMakeup: true,
+                                note: n.raw
+                            });
+                        }
+                    }
                 }
             });
 
-            return finalClasses;
+            return result;
         }
 
         function renderCard(item) {
@@ -260,7 +261,7 @@
             .then(res => res.ok ? res.json() : null)
             .then(data => {
                 if (data) {
-                    LIVE_UPDATES = data;
+                    LIVE_NOTICES = data.notices || [];
                     document.getElementById("sync-status").innerText = data.updated_at || "Chưa đồng bộ";
                     render();
                 }
