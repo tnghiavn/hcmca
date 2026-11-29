@@ -51,7 +51,6 @@
         const SEMESTER_START = new Date("2026-08-31T00:00:00");
         const TOTAL_WEEKS = 19;
 
-        // Lịch gốc cố định cả học kỳ (dùng làm nền cho toàn bộ 19 tuần)
         const BASE_SCHEDULE = [
             { subject: "Địa chính trị thế giới", code: "0126000225", start: "2026-11-16", end: "2026-11-22", day: 3, periods: "1 - 5", room: "Hội trường B3-5", lecturer: "Hoàng Văn Tú" },
             { subject: "Địa chính trị thế giới", code: "0126000225", start: "2026-11-30", end: "2027-01-03", day: 3, periods: "1 - 5", room: "Hội trường B3-5", lecturer: "Hoàng Văn Tú" },
@@ -72,7 +71,7 @@
             { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-11-22", day: 7, periods: "1 - 5", room: "Online 6", lecturer: "Hoàng Văn Tú" }
         ];
 
-        let LIVE_UPDATES = { synced_ranges: [], classes: [] };
+        let LIVE_UPDATES = { synced_ranges: [], classes: [], notices: [] };
         let selectedDate = new Date();
         const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
@@ -106,21 +105,9 @@
             selector.innerHTML = optionsHtml;
         }
 
-        function getClassesForDate(date) {
-            const target = normalizeDate(date);
-            const targetStr = toISODate(target);
-
-            // Kiểm tra xem ngày đang xem có nằm trong khoảng tuần đã được bot đồng bộ thực tế không
-            const isSyncedRange = (LIVE_UPDATES.synced_ranges || []).some(r => targetStr >= r.start && targetStr <= r.end);
-
-            if (isSyncedRange) {
-                return (LIVE_UPDATES.classes || []).filter(item => item.date === targetStr);
-            }
-
-            // Nếu chưa tới tuần đồng bộ thì lấy từ lịch gốc cả học kỳ
+        function getBaseClasses(target) {
             const jsDay = target.getDay();
             const vnDay = jsDay === 0 ? 8 : jsDay + 1;
-
             return BASE_SCHEDULE.filter(item => {
                 if (item.day !== vnDay) return false;
                 const start = new Date(item.start + "T00:00:00");
@@ -129,12 +116,70 @@
             });
         }
 
+        function getClassesForDate(date) {
+            const target = normalizeDate(date);
+            const targetStr = toISODate(target);
+            const baseList = getBaseClasses(target);
+            const dayNotices = (LIVE_UPDATES.notices || []).filter(n => n.date === targetStr);
+
+            const isSyncedRange = (LIVE_UPDATES.synced_ranges || []).some(r => targetStr >= r.start && targetStr <= r.end);
+
+            if (!isSyncedRange) {
+                return baseList.map(b => ({ ...b, isCancelled: false }));
+            }
+
+            const liveList = (LIVE_UPDATES.classes || []).filter(item => item.date === targetStr);
+            const finalClasses = [];
+
+            liveList.forEach(liveItem => {
+                const noteLower = (liveItem.note || "").toLowerCase();
+                const roomLower = (liveItem.room || "").toLowerCase();
+                const isCancelled = noteLower.includes("nghỉ") || roomLower.includes("nghỉ");
+                const isMakeup = noteLower.includes("bù") || (liveItem.type || "").toLowerCase().includes("bù");
+
+                finalClasses.push({
+                    ...liveItem,
+                    isCancelled: isCancelled,
+                    isMakeup: isMakeup
+                });
+            });
+
+            baseList.forEach(baseItem => {
+                const stillExists = liveList.some(liveItem =>
+                    liveItem.code.includes(baseItem.code) ||
+                    baseItem.code.includes(liveItem.code) ||
+                    liveItem.subject.toLowerCase().trim() === baseItem.subject.toLowerCase().trim()
+                );
+
+                if (!stillExists) {
+                    const matchedNotice = dayNotices.find(n =>
+                        n.raw.toLowerCase().includes(baseItem.subject.toLowerCase()) ||
+                        n.raw.includes(baseItem.code)
+                    );
+                    finalClasses.push({
+                        ...baseItem,
+                        isCancelled: true,
+                        note: matchedNotice ? matchedNotice.raw : ""
+                    });
+                }
+            });
+
+            return finalClasses;
+        }
+
         function renderCard(item) {
-            const isOnline = item.room.toLowerCase().includes("online");
-            const roomBadge = isOnline 
-                ? "bg-sky-500/15 text-sky-400 border border-sky-500/30" 
-                : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+            const isOnline = (item.room || "").toLowerCase().includes("online");
             const shiftLabel = item.periods === "1 - 5" ? "Sáng • Tiết 1 - 5" : (item.periods === "6 - 10" ? "Chiều • Tiết 6 - 10" : `Tiết ${item.periods}`);
+
+            const roomBadge = isOnline
+                ? "bg-sky-500/15 text-sky-400 border border-sky-500/30"
+                : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+
+            const statusBadge = item.isCancelled
+                ? `<span class="shrink-0 px-3 py-0.5 bg-rose-500/15 text-rose-500 border-2 border-rose-500 text-xs font-extrabold uppercase tracking-wider rounded-lg">NGHỈ</span>`
+                : (item.isMakeup
+                    ? `<span class="shrink-0 px-2.5 py-0.5 bg-sky-500/15 text-sky-400 border border-sky-500/50 text-xs font-bold uppercase tracking-wider rounded-lg">HỌC BÙ</span>`
+                    : "");
 
             return `
                 <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm">
@@ -146,12 +191,15 @@
                             ${item.room}
                         </span>
                     </div>
-                    <h2 class="text-base font-bold text-white leading-snug mb-1.5">${item.subject}</h2>
+                    <div class="flex justify-between items-center gap-2 mb-1.5">
+                        <h2 class="text-base font-bold text-white leading-snug">${item.subject}</h2>
+                        ${statusBadge}
+                    </div>
                     <div class="flex justify-between items-center text-xs text-slate-400">
                         <span>GV: ${item.lecturer}</span>
                         <span class="text-slate-500">${item.code}</span>
                     </div>
-                    ${item.note ? `<div class="mt-2.5 pt-2 border-t border-slate-800 text-xs text-rose-400 font-semibold">⚠ Ghi chú: ${item.note}</div>` : ""}
+                    ${item.note ? `<div class="mt-2.5 pt-2 border-t border-slate-800 text-xs ${item.isCancelled ? 'text-rose-400' : 'text-amber-400'} font-medium">ℹ ${item.note}</div>` : ""}
                 </div>
             `;
         }
@@ -208,7 +256,6 @@
         initWeekSelector();
         render();
 
-        // Nạp dữ liệu cập nhật mới nhất từ updates.json (nếu đã đồng bộ)
         fetch(`updates.json?t=${new Date().getTime()}`)
             .then(res => res.ok ? res.json() : null)
             .then(data => {
