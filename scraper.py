@@ -6,7 +6,6 @@ from playwright.sync_api import sync_playwright
 
 MSSV = os.environ.get("MSSV")
 PASSWORD = os.environ.get("PASSWORD")
-BASE_URL = "https://sinhvien-hcmca.digitaledu.vn"
 SCHEDULE_URL = "https://sinhvien-hcmca.digitaledu.vn/TraCuuLichHoc/Index"
 
 def extract_date_iso(text):
@@ -22,6 +21,59 @@ def extract_periods(text):
 def clean_lecturer(text):
     return re.sub(r"\s*\([^)]*\)", "", text or "").strip()
 
+def try_login_or_select_role(page):
+    # Thực hiện tối đa 4 bước chuyển trang (Chọn vai trò -> Nhập tài khoản -> Chọn vai trò -> Vào cổng)
+    for step in range(4):
+        page.wait_for_timeout(1500)
+        url = page.url
+        print(f"  [Bước {step+1}] URL: {url}")
+
+        if "TraCuuLichHoc" in url and page.locator("text=LỊCH HỌC").count() > 0:
+            return True
+
+        # Trường hợp 1: Có ô nhập mật khẩu trên trang
+        if page.locator("input[type='password']").count() > 0:
+            print("  => Phát hiện form đăng nhập, đang điền MSSV & PASSWORD...")
+            user_input = page.locator("input[type='text'], input[name*='User'], input[id*='User'], input[name*='Ma'], input[id*='Ma']").first
+            pass_input = page.locator("input[type='password']").first
+            user_input.fill(MSSV)
+            pass_input.fill(PASSWORD)
+
+            submit_btn = page.locator("button[type='submit'], input[type='submit'], button:has-text('Đăng nhập'), a:has-text('Đăng nhập')").first
+            submit_btn.click(force=True)
+            page.wait_for_load_state("networkidle")
+            continue
+
+        # Trường hợp 2: Đang ở trang Chọn Vai Trò (ChonVaiTro)
+        if "ChonVaiTro" in url or "DangNhap" in url:
+            print("  => Đang ở trang Chọn vai trò / Đăng nhập, tìm thẻ Người học / Sinh viên...")
+            # Tìm mọi phần tử có thể bấm chứa chữ Người học / Sinh viên / Học viên
+            role_target = page.locator("a, button, div, span, img").filter(
+                has_text=re.compile(r"Người học|Sinh viên|Học viên", re.I)
+            ).last
+
+            if role_target.count() > 0:
+                print("  => Bấm vào:", role_target.inner_text().strip().replace("\n", " ")[:50])
+                role_target.click(force=True)
+                page.wait_for_load_state("networkidle")
+                continue
+            else:
+                # In ra tất cả link/nút có trên trang để nhận diện chính xác
+                items = []
+                for el in page.locator("a, button, input[type='button'], input[type='submit']").all():
+                    txt = (el.inner_text() or el.get_attribute("value") or el.get_attribute("href") or "").strip()
+                    if txt:
+                        items.append(txt)
+                print("  => Danh sách nút/link trên trang:", items)
+                # Nếu có link chứa DangNhap hoặc NguoiHoc trong href thì bấm luôn
+                href_btn = page.locator("a[href*='NguoiHoc'], a[href*='SinhVien'], a[href*='Login'], a[href*='DangNhap']").first
+                if href_btn.count() > 0:
+                    href_btn.click(force=True)
+                    page.wait_for_load_state("networkidle")
+                    continue
+        break
+    return False
+
 def run():
     if not MSSV or not PASSWORD:
         raise ValueError("Thiếu biến MSSV hoặc PASSWORD trong GitHub Secrets!")
@@ -35,69 +87,47 @@ def run():
         context = browser.new_context(viewport={"width": 1280, "height": 800})
         page = context.new_page()
 
-        print("1. Đang mở cổng sinh viên ESSOFT...")
-        page.goto(BASE_URL, timeout=60000)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(1500)
-
-        if page.locator("input[type='password']").count() > 0:
-            print("2. Đang đăng nhập...")
-            user_input = page.locator("input[type='text']:visible, input[name*='User']:visible, input[id*='User']:visible").first
-            pass_input = page.locator("input[type='password']:visible").first
-            user_input.fill(MSSV)
-            pass_input.fill(PASSWORD)
-
-            submit_btn = page.locator("button[type='submit']:visible, input[type='submit']:visible, button:has-text('Đăng nhập'):visible").first
-            submit_btn.click()
-            page.wait_for_load_state("networkidle")
-            page.wait_for_timeout(2500)
-
-        if "ChonVaiTro" in page.url:
-            print("3. Xử lý trang Chọn Vai Trò...")
-            role_btn = page.locator("a, button, div[onclick], input[type='button'], input[type='submit']").filter(
-                has_text=re.compile(r"Sinh viên|Người học|Học viên|Đăng nhập|Tiếp tục", re.I)
-            ).first
-            if role_btn.count() > 0:
-                role_btn.click(force=True)
-                page.wait_for_load_state("networkidle")
-                page.wait_for_timeout(2500)
-
-        print("4. Đang mở trang TraCuuLichHoc/Index...")
+        print("1. Đang mở trang Tra cứu lịch học...")
         page.goto(SCHEDULE_URL, timeout=60000)
         page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(2000)
 
+        # Xử lý đăng nhập & chọn vai trò
+        try_login_or_select_role(page)
+
+        # Điều hướng lại vào trang Tra cứu lịch học sau khi đã có phiên đăng nhập
         if "TraCuuLichHoc" not in page.url:
-            menu_lich = page.locator("a, span").filter(has_text=re.compile(r"Lịch học", re.I)).first
-            if menu_lich.count() > 0:
-                menu_lich.click(force=True)
-                page.wait_for_load_state("networkidle")
-                page.wait_for_timeout(2000)
+            print("2. Điều hướng lại tới TraCuuLichHoc/Index...")
+            page.goto(SCHEDULE_URL, timeout=60000)
+            page.wait_for_load_state("networkidle")
+            try_login_or_select_role(page)
+
+        print("3. URL cuối cùng trước khi quét:", page.url)
 
         # Bấm vào tab THÔNG BÁO LỊCH HỌC NGHỈ / BÙ / DẠY THAY
         candidates = page.locator("a, li, button, span").filter(
             has_text=re.compile(r"THÔNG BÁO LỊCH HỌC NGHỈ", re.I)
         )
+        print("4. Số phần tử tab Thông báo tìm thấy:", candidates.count())
+
         for i in range(candidates.count()):
             el = candidates.nth(i)
             tag = el.evaluate("e => e.tagName")
             txt = el.inner_text().strip().replace("\n", " ")
             if tag in ["A", "BUTTON", "SPAN", "LI"] and len(txt) < 80:
                 el.click(force=True)
-                print(f"5. Đã bấm vào tab: {txt}")
+                print(f"  => Đã bấm vào tab: {txt}")
                 break
 
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(3500)
 
         tables = page.locator("table").all()
-        print(f"6. Tìm thấy {len(tables)} bảng dữ liệu.")
+        print(f"5. Tìm thấy {len(tables)} bảng dữ liệu.")
 
         for tbl in tables:
             headers = [h.inner_text().strip().lower() for h in tbl.locator("thead th, tr:first-child th").all()]
             header_str = " ".join(headers)
 
-            # Phân loại chính xác dựa trên tiêu đề cột đặc trưng của từng bảng
             if "dự kiến dạy bù" in header_str:
                 table_type = "makeup"
             elif "cán bộ dạy thay" in header_str:
@@ -125,7 +155,6 @@ def run():
                     continue
 
                 if table_type == "cancel":
-                    # Bảng Lịch học nghỉ (5 cột): STT | Mã HP | Tên môn | Thời gian học | Cán bộ giảng dạy
                     lecturer = clean_lecturer(cols[4])
                     notices.append({
                         "type": "cancel",
@@ -141,7 +170,6 @@ def run():
                     })
 
                 elif table_type == "makeup" and len(cols) >= 8:
-                    # Bảng Lịch học dạy bù (8 cột): STT | Mã HP | Tên môn | Thời gian học | Thời gian dự kiến dạy bù | Số phòng | Lý do | Cán bộ giảng dạy
                     makeup_iso, makeup_vn = extract_date_iso(cols[4])
                     makeup_periods = extract_periods(cols[4])
                     room = cols[5]
@@ -162,7 +190,6 @@ def run():
                     })
 
                 elif table_type == "sub" and len(cols) >= 8:
-                    # Bảng Lịch học dạy thay (8 cột): STT | Mã HP | Tên môn | Thời gian học | Số phòng | Lý do | Cán bộ giảng dạy | Cán bộ dạy thay
                     room = cols[4]
                     reason = cols[5]
                     sub_lecturer = clean_lecturer(cols[7]) or clean_lecturer(cols[6])
