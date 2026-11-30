@@ -56,7 +56,7 @@
             </div>
 
             <!-- Hàng 3: Nút lùi/tới ngày + Thứ & Ngày tách 2 dòng lớn ở giữa -->
-            <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
                 <button onclick="changeDay(-1)" title="Ngày trước" class="w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
                     ❮
                 </button>
@@ -75,7 +75,7 @@
                 </button>
             </div>
 
-            <!-- Hàng 4: Dải chọn nhanh 7 ngày trong tuần (T2 -> CN) -->
+            <!-- Hàng 4: Dải chọn nhanh 7 ngày trong tuần (ô vuông nhỏ gọn T2 -> CN) -->
             <div id="week-strip" class="grid grid-cols-7 gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80"></div>
         </div>
 
@@ -542,16 +542,16 @@
                 }
 
                 const btnStyle = isSelected
-                    ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/25"
+                    ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/25"
                     : "hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300";
 
                 const labelColor = isSelected ? "text-emerald-100" : "text-slate-400 dark:text-slate-500";
 
                 html += `
-                    <button onclick="jumpToDate('${iso}')" class="flex flex-col items-center py-2 rounded-2xl transition active:scale-95 ${btnStyle}">
-                        <span class="text-[10px] font-bold ${labelColor}">${shortDays[i]}</span>
-                        <span class="text-sm font-extrabold mt-0.5">${d.getDate()}</span>
-                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotColor || 'opacity-0'}"></span>
+                    <button onclick="jumpToDate('${iso}')" class="w-full max-w-[44px] aspect-square mx-auto flex flex-col items-center justify-center rounded-xl leading-none transition active:scale-95 ${btnStyle}">
+                        <span class="text-[9px] font-bold ${labelColor}">${shortDays[i]}</span>
+                        <span class="text-xs font-extrabold mt-0.5">${d.getDate()}</span>
+                        <span class="w-1 h-1 rounded-full mt-0.5 ${dotColor || 'opacity-0'}"></span>
                     </button>
                 `;
             }
