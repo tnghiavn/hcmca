@@ -120,12 +120,12 @@
 
             ctx.clearRect(0, 0, 120, 120);
 
-            // Nền tròn đỏ phía trên
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.clip();
 
+            // Nền tròn đỏ phía trên
             ctx.fillStyle = '#E31E24';
             ctx.fillRect(0, 0, 120, 86);
 
@@ -142,7 +142,6 @@
             ctx.fillRect(14, 66, 26, 18);
             ctx.fillRect(46, 56, 32, 28);
             ctx.fillRect(78, 72, 28, 12);
-            // Mái vòm tòa nhà chính
             ctx.beginPath();
             ctx.moveTo(46, 56);
             ctx.quadraticCurveTo(62, 48, 78, 52);
@@ -201,7 +200,6 @@
 
             ctx.restore();
 
-            // Viền ngoài cùng
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.strokeStyle = '#FFFFFF';
@@ -280,6 +278,13 @@
             return `${y}-${m}-${day}`;
         }
 
+        function formatDDMMYYYY(d) {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
         function getWeekNumber(date) {
             const diffDays = Math.floor((normalizeDate(date) - SEMESTER_START) / (1000 * 60 * 60 * 24));
             return Math.floor(diffDays / 7) + 1;
@@ -352,19 +357,46 @@
 
             const makeupsToday = LIVE_NOTICES.filter(n => n.type === "makeup" && n.date === targetStr);
             makeupsToday.forEach(m => {
-                const exists = result.some(r => r.isMakeup && r.code === m.code && r.periods === m.periods);
-                if (!exists) {
-                    result.push({
-                        subject: m.subject,
-                        code: m.code,
-                        periods: m.periods || "1 - 5",
-                        room: m.room,
-                        lecturer: m.lecturer,
-                        isCancelled: false,
-                        isMakeup: true,
-                        isSub: false,
-                        note: formatMakeupNote(m.orig_date_vn, m.reason)
-                    });
+                const mPeriods = m.periods || "1 - 5";
+                const mCode = (m.code || "").trim().toLowerCase();
+                const mSubj = (m.subject || "").trim().toLowerCase();
+                const makeupCard = {
+                    subject: m.subject,
+                    code: m.code,
+                    periods: mPeriods,
+                    room: m.room || "Chưa rõ phòng",
+                    lecturer: m.lecturer,
+                    isCancelled: false,
+                    isMakeup: true,
+                    isSub: false,
+                    note: formatMakeupNote(m.orig_date_vn, m.reason)
+                };
+
+                // Gộp đè lên thẻ lịch gốc cùng môn và cùng tiết để tránh hiển thị lặp 2 thẻ
+                const baseIdx = result.findIndex(r =>
+                    !r.isMakeup &&
+                    (r.periods || "1 - 5") === mPeriods &&
+                    ((mCode && (r.code || "").trim().toLowerCase() === mCode) ||
+                     (r.subject || "").trim().toLowerCase() === mSubj)
+                );
+
+                if (baseIdx !== -1) {
+                    result[baseIdx] = {
+                        ...result[baseIdx],
+                        ...makeupCard,
+                        room: m.room || result[baseIdx].room,
+                        lecturer: m.lecturer || result[baseIdx].lecturer
+                    };
+                } else {
+                    const alreadyMakeup = result.some(r =>
+                        r.isMakeup &&
+                        (r.periods || "1 - 5") === mPeriods &&
+                        ((mCode && (r.code || "").trim().toLowerCase() === mCode) ||
+                         (r.subject || "").trim().toLowerCase() === mSubj)
+                    );
+                    if (!alreadyMakeup) {
+                        result.push(makeupCard);
+                    }
                 }
             });
 
@@ -476,7 +508,7 @@
             const jsDay = selectedDate.getDay();
 
             document.getElementById("current-day-name").innerText = dayNames[jsDay];
-            document.getElementById("current-date").innerText = `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}`;
+            document.getElementById("current-date").innerText = formatDDMMYYYY(selectedDate);
             document.getElementById("date-picker").value = toISODate(selectedDate);
 
             const selector = document.getElementById("week-selector");
