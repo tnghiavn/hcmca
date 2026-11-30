@@ -476,7 +476,7 @@
             const jsDay = selectedDate.getDay();
 
             document.getElementById("current-day-name").innerText = dayNames[jsDay];
-            document.getElementById("current-date").innerText = selectedDate.toLocaleDateString('vi-VN');
+            document.getElementById("current-date").innerText = `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}`;
             document.getElementById("date-picker").value = toISODate(selectedDate);
 
             const selector = document.getElementById("week-selector");
