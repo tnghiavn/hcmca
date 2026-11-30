@@ -247,6 +247,18 @@
             return `Bù cho ngày ${origDateVn} do ${reason}`;
         }
 
+        function resolveCredits(item, fallbackCredits) {
+            const rawCredits = Number(item.credits) || Number(fallbackCredits) || 0;
+            if (rawCredits >= 1 && rawCredits <= 10) return rawCredits;
+
+            const code = (item.code || "").trim().toLowerCase();
+            const subj = (item.subject || "").trim().toLowerCase();
+            if (code === "0126000436" || subj.includes("xử lý tình huống chính trị")) {
+                return 3;
+            }
+            return 2;
+        }
+
         function getSessionInfoForItem(item, dateStr) {
             if (item.isCancelled) return null;
 
@@ -259,12 +271,12 @@
             };
 
             const sessionDates = new Set();
-            let credits = Number(item.credits) || 0;
+            let baseCredits = 0;
 
             BASE_SCHEDULE.forEach(b => {
                 if (!matchKey(b.code, b.subject)) return;
-                if (!credits && Number(b.credits) > 0) {
-                    credits = Number(b.credits);
+                if (!baseCredits && Number(b.credits) > 0) {
+                    baseCredits = Number(b.credits);
                 }
                 const start = parseISODateLocal(b.start);
                 const end = parseISODateLocal(b.end);
@@ -281,6 +293,7 @@
                 }
             });
 
+            // Không tính buổi nghỉ vào chuỗi buổi học; lịch bù do QLĐT sắp xếp sau sẽ cập nhật vào sau
             (LIVE_NOTICES || []).forEach(n => {
                 if (n.type === "cancel" && matchKey(n.code, n.subject) && n.date) {
                     sessionDates.delete(n.date);
@@ -297,11 +310,12 @@
             const idx = sorted.indexOf(dateStr);
             if (idx === -1) return null;
 
-            const creditSessions = (credits > 0 ? credits : 2) * 3;
+            const credits = resolveCredits(item, baseCredits);
+            const totalSessions = credits * 3;
 
             return {
                 current: idx + 1,
-                total: creditSessions
+                total: totalSessions
             };
         }
 
