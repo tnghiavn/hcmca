@@ -1,5 +1,5 @@
 {
-  "updated_at": "09:57 ngày 30/11/2026",
+  "updated_at": "10:17 ngày 30/11/2026",
   "notices": [
     {
       "type": "cancel",
@@ -194,6 +194,7 @@
     {
       "subject": "Địa chính trị thế giới",
       "code": "0126000225",
+      "credits": 2,
       "start": "2026-11-16",
       "end": "2026-11-22",
       "day": 3,
@@ -204,6 +205,7 @@
     {
       "subject": "Địa chính trị thế giới",
       "code": "0126000225",
+      "credits": 2,
       "start": "2026-11-30",
       "end": "2027-01-03",
       "day": 3,
@@ -214,6 +216,7 @@
     {
       "subject": "Xử lý tình huống chính trị",
       "code": "0126000436",
+      "credits": 3,
       "start": "2026-11-16",
       "end": "2026-12-20",
       "day": 4,
@@ -224,6 +227,7 @@
     {
       "subject": "Xử lý tình huống chính trị",
       "code": "0126000436",
+      "credits": 3,
       "start": "2026-11-23",
       "end": "2026-12-20",
       "day": 6,
@@ -234,6 +238,7 @@
     {
       "subject": "Chính trị học so sánh",
       "code": "0126000216",
+      "credits": 2,
       "start": "2026-09-07",
       "end": "2026-10-18",
       "day": 2,
@@ -244,6 +249,7 @@
     {
       "subject": "Chính trị học so sánh",
       "code": "0126000216",
+      "credits": 2,
       "start": "2026-10-19",
       "end": "2026-10-25",
       "day": 2,
@@ -254,6 +260,7 @@
     {
       "subject": "Chính trị học so sánh",
       "code": "0126000216",
+      "credits": 2,
       "start": "2026-10-26",
       "end": "2026-11-01",
       "day": 2,
@@ -264,6 +271,7 @@
     {
       "subject": "Lịch sử các đảng chính trị trên thế giới",
       "code": "0126000438",
+      "credits": 2,
       "start": "2026-11-16",
       "end": "2026-12-27",
       "day": 5,
@@ -274,6 +282,7 @@
     {
       "subject": "Thể chế chính trị thế giới đương đại",
       "code": "0126000435",
+      "credits": 3,
       "start": "2026-08-31",
       "end": "2026-10-04",
       "day": 6,
@@ -284,6 +293,7 @@
     {
       "subject": "Thể chế chính trị thế giới đương đại",
       "code": "0126000435",
+      "credits": 3,
       "start": "2026-09-07",
       "end": "2026-10-04",
       "day": 4,
@@ -294,6 +304,7 @@
     {
       "subject": "Văn hóa chính trị",
       "code": "0126000214",
+      "credits": 2,
       "start": "2026-09-07",
       "end": "2026-10-18",
       "day": 3,
@@ -304,6 +315,7 @@
     {
       "subject": "Văn hóa chính trị",
       "code": "0126000214",
+      "credits": 2,
       "start": "2026-10-19",
       "end": "2026-10-25",
       "day": 3,
@@ -314,6 +326,7 @@
     {
       "subject": "Văn hóa chính trị",
       "code": "0126000214",
+      "credits": 2,
       "start": "2026-10-26",
       "end": "2026-11-01",
       "day": 3,
@@ -324,6 +337,7 @@
     {
       "subject": "Xã hội học chính trị",
       "code": "0126000215",
+      "credits": 2,
       "start": "2026-08-31",
       "end": "2026-10-11",
       "day": 5,
@@ -334,6 +348,7 @@
     {
       "subject": "Quyền lực chính trị",
       "code": "0126000413_3",
+      "credits": 3,
       "start": "2026-11-16",
       "end": "2026-12-20",
       "day": 2,
@@ -344,6 +359,7 @@
     {
       "subject": "Quyền lực chính trị",
       "code": "0126000413_3",
+      "credits": 3,
       "start": "2026-11-23",
       "end": "2026-12-13",
       "day": 7,
@@ -354,6 +370,7 @@
     {
       "subject": "Quyền lực chính trị",
       "code": "0126000413_3",
+      "credits": 3,
       "start": "2026-11-16",
       "end": "2026-11-22",
       "day": 7,
