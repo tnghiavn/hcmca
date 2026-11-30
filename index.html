@@ -618,6 +618,10 @@
             .then(res => res.ok ? res.json() : null)
             .then(data => {
                 if (data) {
+                    if (Array.isArray(data.base_schedule) && data.base_schedule.length > 0) {
+                        BASE_SCHEDULE.length = 0;
+                        BASE_SCHEDULE.push(...data.base_schedule);
+                    }
                     if (Array.isArray(data.notices) && data.notices.length > 0) {
                         LIVE_NOTICES = data.notices;
                     }
