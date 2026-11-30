@@ -33,6 +33,11 @@ def extract_periods(text):
     return "1 - 5"
 
 
+def parse_credits(text, default=2):
+    m = re.search(r"\b([1-9]\d*)\b", text or "")
+    return int(m.group(1)) if m else default
+
+
 def clean_lecturer(text):
     return re.sub(r"\s*\([^)]*\)", "", text or "").strip()
 
@@ -120,6 +125,7 @@ def scrape_base_schedule(page):
             last_subject = ""
             last_code = ""
             last_lecturer = ""
+            last_credits = 2
 
             for row in rows:
                 cols = [" ".join((c.inner_text() or "").split()) for c in row.locator("td").all()]
@@ -128,6 +134,7 @@ def scrape_base_schedule(page):
 
                 if len(cols) >= 10:
                     raw_subject = cols[1]
+                    raw_credits = parse_credits(cols[2], last_credits)
                     raw_code = cols[3]
                     time_text = cols[6]
                     day_text = cols[7]
@@ -145,6 +152,7 @@ def scrape_base_schedule(page):
                         continue
 
                     raw_subject = cols[1] if time_idx > 1 and not re.match(r"^\d+$", cols[1]) else ""
+                    raw_credits = parse_credits(cols[2], last_credits) if time_idx > 2 else last_credits
                     raw_code = cols[3] if time_idx > 3 and re.match(r"^[\w-]+$", cols[3]) else ""
                     time_text = cols[time_idx]
                     day_text = cols[time_idx + 1] if len(cols) > time_idx + 1 else ""
@@ -154,10 +162,12 @@ def scrape_base_schedule(page):
 
                 subject = raw_subject or last_subject
                 code = raw_code or last_code
+                credits = raw_credits if raw_subject else last_credits
                 lecturer = clean_lecturer(raw_lecturer) if raw_lecturer else last_lecturer
 
                 if raw_subject:
                     last_subject = raw_subject
+                    last_credits = raw_credits
                 if raw_code:
                     last_code = raw_code
                 if raw_lecturer:
@@ -183,6 +193,7 @@ def scrape_base_schedule(page):
                     schedule_items.append({
                         "subject": subject,
                         "code": code,
+                        "credits": credits,
                         "start": start_iso,
                         "end": end_iso,
                         "day": vn_day,
