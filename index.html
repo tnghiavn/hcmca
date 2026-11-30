@@ -126,39 +126,8 @@
         const TOTAL_WEEKS = 19;
         const SEEN_QLDT_KEY = "hcmca_seen_qldt_ids";
 
-        const BASE_SCHEDULE = [
-            { subject: "Địa chính trị thế giới", code: "0126000225", start: "2026-11-16", end: "2026-11-22", day: 3, periods: "1 - 5", room: "Hội trường B3-5", lecturer: "Hoàng Văn Tú" },
-            { subject: "Địa chính trị thế giới", code: "0126000225", start: "2026-11-30", end: "2027-01-03", day: 3, periods: "1 - 5", room: "Hội trường B3-5", lecturer: "Hoàng Văn Tú" },
-            { subject: "Xử lý tình huống chính trị", code: "0126000436", start: "2026-11-16", end: "2026-12-20", day: 4, periods: "1 - 5", room: "Hội trường B4-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Xử lý tình huống chính trị", code: "0126000436", start: "2026-11-23", end: "2026-12-20", day: 6, periods: "1 - 5", room: "Hội trường B4-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Chính trị học so sánh", code: "0126000216", start: "2026-09-07", end: "2026-10-18", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Chính trị học so sánh", code: "0126000216", start: "2026-10-19", end: "2026-10-25", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Chính trị học so sánh", code: "0126000216", start: "2026-10-26", end: "2026-11-01", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Lịch sử các đảng chính trị trên thế giới", code: "0126000438", start: "2026-11-16", end: "2026-12-27", day: 5, periods: "6 - 10", room: "Hội trường B2-1", lecturer: "Trần Hải Hà" },
-            { subject: "Thể chế chính trị thế giới đương đại", code: "0126000435", start: "2026-08-31", end: "2026-10-04", day: 6, periods: "1 - 5", room: "Hội trường A2-3", lecturer: "Hoàng Văn Tú" },
-            { subject: "Thể chế chính trị thế giới đương đại", code: "0126000435", start: "2026-09-07", end: "2026-10-04", day: 4, periods: "1 - 5", room: "Hội trường A2-3", lecturer: "Hoàng Văn Tú" },
-            { subject: "Văn hóa chính trị", code: "0126000214", start: "2026-09-07", end: "2026-10-18", day: 3, periods: "1 - 5", room: "Online 3", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { subject: "Văn hóa chính trị", code: "0126000214", start: "2026-10-19", end: "2026-10-25", day: 3, periods: "1 - 5", room: "Online 1", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { subject: "Văn hóa chính trị", code: "0126000214", start: "2026-10-26", end: "2026-11-01", day: 3, periods: "1 - 5", room: "Online 1", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { subject: "Xã hội học chính trị", code: "0126000215", start: "2026-08-31", end: "2026-10-11", day: 5, periods: "1 - 5", room: "Hội trường A2-1", lecturer: "Ngô Văn Huấn" },
-            { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-12-20", day: 2, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-23", end: "2026-12-13", day: 7, periods: "1 - 5", room: "Hội trường A3-1", lecturer: "Hoàng Văn Tú" },
-            { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-11-22", day: 7, periods: "1 - 5", room: "Online 6", lecturer: "Hoàng Văn Tú" }
-        ];
-
-        let LIVE_NOTICES = [
-            { type: "cancel", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-09-15", orig_date_vn: "15/09/2026", date: "2026-09-15", periods: "1 - 5", room: "", reason: "", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { type: "cancel", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-10-13", orig_date_vn: "13/10/2026", date: "2026-10-13", periods: "1 - 5", room: "", reason: "", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { type: "cancel", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-14", orig_date_vn: "14/09/2026", date: "2026-09-14", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
-            { type: "cancel", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-21", orig_date_vn: "21/09/2026", date: "2026-09-21", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
-            { type: "cancel", code: "0126000436", subject: "Xử lý tình huống chính trị", orig_date: "2026-11-18", orig_date_vn: "18/11/2026", date: "2026-11-18", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
-            { type: "cancel", code: "0126000436", subject: "Xử lý tình huống chính trị", orig_date: "2026-11-27", orig_date_vn: "27/11/2026", date: "2026-11-27", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
-            { type: "makeup", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-09-15", orig_date_vn: "15/09/2026", date: "2026-10-20", periods: "1 - 5", room: "Online 1", reason: "Dạy bù cho ngày 15/9/2026 vì GV đi học lớp kiểm định giáo dục", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { type: "makeup", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-10-13", orig_date_vn: "13/10/2026", date: "2026-10-27", periods: "1 - 5", room: "Online 1", reason: "Dạy bù cho ngày nghỉ 13/10/2026 do GV bận công việc gia đình", lecturer: "Nguyễn Thị Thanh Huyền" },
-            { type: "makeup", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-14", orig_date_vn: "14/09/2026", date: "2026-10-26", periods: "1 - 5", room: "Hội trường A3-1", reason: "Học kiểm định", lecturer: "Hoàng Văn Tú" },
-            { type: "makeup", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-21", orig_date_vn: "21/09/2026", date: "2026-10-19", periods: "1 - 5", room: "Hội trường A3-1", reason: "giảng bù cho ngày 21/9/2026 tham gia Lễ khai giảng năm học 2026-2027", lecturer: "Hoàng Văn Tú" }
-        ];
-
+        const BASE_SCHEDULE = [];
+        let LIVE_NOTICES = [];
         let QLDT_NOTICES = [];
 
         let selectedDate = new Date();
@@ -395,21 +364,6 @@
                 if (recentFour.length >= 4) break;
             }
 
-            const fallbacks = [
-                { iso: "2026-11-27", text: "27/11 (NGHỈ)", cls: "bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30" },
-                { iso: "2026-10-27", text: "27/10 (HỌC BÙ)", cls: "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30" },
-                { iso: "2026-10-26", text: "26/10 (HỌC BÙ)", cls: "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30" },
-                { iso: "2026-10-20", text: "20/10 (HỌC BÙ)", cls: "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30" }
-            ];
-
-            for (const fb of fallbacks) {
-                if (recentFour.length >= 4) break;
-                if (!seenDates.has(fb.iso)) {
-                    seenDates.add(fb.iso);
-                    recentFour.push(fb);
-                }
-            }
-
             grid.innerHTML = recentFour.slice(0, 4).map(b => `
                 <button onclick="jumpToDate('${b.iso}')" class="py-2 px-3 rounded-xl text-xs font-bold active:scale-95 transition ${b.cls}">
                     ${b.text}
@@ -635,7 +589,7 @@
                 }
             })
             .catch(() => {
-                document.getElementById("sync-status").innerText = "Dữ liệu tích hợp sẵn";
+                document.getElementById("sync-status").innerText = "Chưa tải được updates.json";
             });
     </script>
 </body>
