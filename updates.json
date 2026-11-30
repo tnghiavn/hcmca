@@ -1,5 +1,5 @@
 {
-  "updated_at": "08:26 ngày 30/11/2026",
+  "updated_at": "09:39 ngày 30/11/2026",
   "notices": [
     {
       "type": "cancel",
@@ -188,6 +188,88 @@
       "date": "15/09/2026",
       "dept": "Phòng CTSV",
       "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    }
+  ],
+  "base_schedule": [
+    {
+      "subject": "Địa chính trị thế giới",
+      "code": "0126000225",
+      "start": "2026-11-16",
+      "end": "2026-11-22",
+      "day": 3,
+      "periods": "1 - 5",
+      "room": "Hội trường B3-5",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "subject": "Xử lý tình huống chính trị",
+      "code": "0126000436",
+      "start": "2026-11-16",
+      "end": "2026-12-20",
+      "day": 4,
+      "periods": "1 - 5",
+      "room": "Hội trường B4-1",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "subject": "Chính trị học so sánh",
+      "code": "0126000216",
+      "start": "2026-09-07",
+      "end": "2026-10-18",
+      "day": 2,
+      "periods": "1 - 5",
+      "room": "Hội trường A3-1",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "subject": "Lịch sử các đảng chính trị trên thế giới",
+      "code": "0126000438",
+      "start": "2026-11-16",
+      "end": "2026-12-27",
+      "day": 5,
+      "periods": "6 - 10",
+      "room": "Hội trường B2-1",
+      "lecturer": "Trần Hải Hà"
+    },
+    {
+      "subject": "Thể chế chính trị thế giới đương đại",
+      "code": "0126000435",
+      "start": "2026-08-31",
+      "end": "2026-10-04",
+      "day": 6,
+      "periods": "1 - 5",
+      "room": "Hội trường A2-3",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "subject": "Văn hóa chính trị",
+      "code": "0126000214",
+      "start": "2026-09-07",
+      "end": "2026-10-18",
+      "day": 3,
+      "periods": "1 - 5",
+      "room": "Online 3",
+      "lecturer": "Nguyễn Thị Thanh Huyền"
+    },
+    {
+      "subject": "Xã hội học chính trị",
+      "code": "0126000215",
+      "start": "2026-08-31",
+      "end": "2026-10-11",
+      "day": 5,
+      "periods": "1 - 5",
+      "room": "Hội trường A2-1",
+      "lecturer": "Ngô Văn Huấn"
+    },
+    {
+      "subject": "Quyền lực chính trị",
+      "code": "0126000413_3",
+      "start": "2026-11-16",
+      "end": "2026-12-20",
+      "day": 2,
+      "periods": "1 - 5",
+      "room": "Hội trường A3-1",
+      "lecturer": "Hoàng Văn Tú"
     }
   ]
 }
