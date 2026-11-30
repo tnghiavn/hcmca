@@ -138,6 +138,26 @@
             return `${item.dept || ""}||${item.date || ""}||${item.title || ""}`.trim();
         }
 
+        function parseVnDateSortKey(dateStr) {
+            if (!dateStr || typeof dateStr !== "string") return "";
+            const m = dateStr.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+            const iso = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+            return "";
+        }
+
+        function getSortedQldtNotices() {
+            return [...(QLDT_NOTICES || [])].sort((a, b) => {
+                const ka = parseVnDateSortKey(a.date);
+                const kb = parseVnDateSortKey(b.date);
+                if (ka && kb) return kb.localeCompare(ka);
+                if (ka) return -1;
+                if (kb) return 1;
+                return 0;
+            });
+        }
+
         function getSeenQldtIds() {
             try {
                 const raw = localStorage.getItem(SEEN_QLDT_KEY);
@@ -293,7 +313,6 @@
                 }
             });
 
-            // Không tính buổi nghỉ vào chuỗi buổi học; lịch bù do QLĐT sắp xếp sau sẽ cập nhật vào sau
             (LIVE_NOTICES || []).forEach(n => {
                 if (n.type === "cancel" && matchKey(n.code, n.subject) && n.date) {
                     sessionDates.delete(n.date);
@@ -460,15 +479,16 @@
         function openQldtModal() {
             const modal = document.getElementById("qldt-modal");
             const body = document.getElementById("qldt-modal-body");
+            const sortedQldt = getSortedQldtNotices();
 
-            if (!QLDT_NOTICES || QLDT_NOTICES.length === 0) {
+            if (!sortedQldt || sortedQldt.length === 0) {
                 body.innerHTML = `
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-center">
                         <div class="text-slate-600 dark:text-slate-300 font-semibold">Chưa có thông báo mới từ Phòng QLĐT trong lần đồng bộ gần nhất.</div>
                     </div>
                 `;
             } else {
-                body.innerHTML = QLDT_NOTICES.map(item => `
+                body.innerHTML = sortedQldt.map(item => `
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[10px]">
