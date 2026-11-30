@@ -1,5 +1,5 @@
 {
-  "updated_at": "06:32 ngày 30/11/2026",
+  "updated_at": "08:26 ngày 30/11/2026",
   "notices": [
     {
       "type": "cancel",
@@ -120,6 +120,74 @@
       "room": "Hội trường A3-1",
       "reason": "giảng bù cho ngày 21/9/2026 tham gia Lễ khai giảng năm học 2026-2027",
       "lecturer": "Hoàng Văn Tú"
+    }
+  ],
+  "qldt_notices": [
+    {
+      "title": "Phòng QLĐT thông báo lịch dạy bù/dạy tăng cường như sau: Thứ 2; Ngày 21/09/2026; Tiết: 1 - 5, học phần Chính trị học so sánh cho lớp0126000216, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "21/09/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch dạy bù như sau: Thứ 2; Ngày 12/10/2026; Tiết: 1 - 5, học phần Chính trị học so sánh cho lớp0126000216, giảng viên: , phòng cấp: Hội trường A3-1. Trân trọng.",
+      "date": "12/10/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch như sau: Thứ 3; Ngày 13/10/2026; Tiết: 1 - 5, học phần Văn hóa chính trị cho lớp0126000214, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "13/10/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch dạy bù như sau: Thứ 2; Ngày 19/10/2026; Tiết: 1 - 5, học phần Chính trị học so sánh cho lớp0126000216, giảng viên: , phòng cấp: Hội trường A3-1. Trân trọng.",
+      "date": "19/10/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch dạy bù như sau: Thứ 3; Ngày 20/10/2026; Tiết: 1 - 5, học phần Văn hóa chính trị cho lớp0126000214, giảng viên: , phòng cấp: Online 1. Trân trọng.",
+      "date": "20/10/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch dạy bù như sau: Thứ 3; Ngày 27/10/2026; Tiết: 1 - 5, học phần Văn hóa chính trị cho lớp0126000214, giảng viên: , phòng cấp: Online 1. Trân trọng.",
+      "date": "27/10/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch dạy bù như sau: Thứ 2; Ngày 26/10/2026; Tiết: 1 - 5, học phần Chính trị học so sánh cho lớp0126000216, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "26/10/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch như sau: Thứ 4; Ngày 18/11/2026; Tiết: 1 - 5, học phần Xử lý tình huống chính trị cho lớp0126000436, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "18/11/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch như sau: Thứ 6; Ngày 27/11/2026; Tiết: 1 - 5, học phần Xử lý tình huống chính trị cho lớp0126000436, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "27/11/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng CTSV thông báo lịch dạy bù/dạy tăng cường như sau: Thứ 2; Ngày 14/09/2026; Tiết: 1 - 5, học phần Chính trị học so sánh cho lớp0126000216, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "14/09/2026",
+      "dept": "Phòng CTSV",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng CTSV thông báo lịch dạy bù/dạy tăng cường như sau: Thứ 3; Ngày 15/09/2026; Tiết: 1 - 5, học phần Văn hóa chính trị cho lớp0126000214, giảng viên: , phòng cấp: . Trân trọng.",
+      "date": "15/09/2026",
+      "dept": "Phòng CTSV",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
     }
   ]
 }
