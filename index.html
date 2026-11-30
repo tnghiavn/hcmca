@@ -193,6 +193,17 @@
             return copy;
         }
 
+        function parseISODateLocal(isoStr) {
+            if (!isoStr || typeof isoStr !== "string") return null;
+            const parts = isoStr.split("-");
+            if (parts.length !== 3) return null;
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parseInt(parts[2], 10);
+            if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) return null;
+            return new Date(y, m, d, 0, 0, 0, 0);
+        }
+
         function toISODate(d) {
             const y = d.getFullYear();
             const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -243,9 +254,10 @@
             const vnDay = jsDay === 0 ? 8 : jsDay + 1;
 
             const baseList = BASE_SCHEDULE.filter(item => {
-                if (item.day !== vnDay) return false;
-                const start = new Date(item.start + "T00:00:00");
-                const end = new Date(item.end + "T23:59:59");
+                if (Number(item.day) !== vnDay) return false;
+                const start = parseISODateLocal(item.start);
+                const end = parseISODateLocal(item.end);
+                if (!start || !end) return false;
                 return target >= start && target <= end;
             });
 
@@ -253,7 +265,8 @@
                 const matchedCancel = LIVE_NOTICES.find(n =>
                     (n.type === "cancel" || n.type === "sub") &&
                     n.date === targetStr &&
-                    (n.code === item.code || n.subject.toLowerCase() === item.subject.toLowerCase())
+                    ((n.code && item.code && n.code.trim() === item.code.trim()) ||
+                     (n.subject && item.subject && n.subject.trim().toLowerCase() === item.subject.trim().toLowerCase()))
                 );
 
                 if (matchedCancel) {
@@ -261,7 +274,8 @@
                     const linkedMakeup = LIVE_NOTICES.find(m =>
                         m.type === "makeup" &&
                         m.orig_date === targetStr &&
-                        (m.code === item.code || m.subject.toLowerCase() === item.subject.toLowerCase())
+                        ((m.code && item.code && m.code.trim() === item.code.trim()) ||
+                         (m.subject && item.subject && m.subject.trim().toLowerCase() === item.subject.trim().toLowerCase()))
                     );
                     const finalReason = matchedCancel.reason || (linkedMakeup ? linkedMakeup.reason : "");
 
@@ -548,7 +562,7 @@
 
         function jumpToDate(isoStr) {
             if (!isoStr) return;
-            selectedDate = new Date(isoStr + "T00:00:00");
+            selectedDate = parseISODateLocal(isoStr) || new Date();
             render();
         }
 
