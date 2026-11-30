@@ -9,11 +9,13 @@ PASSWORD = os.environ.get("PASSWORD")
 SCHEDULE_URL = "https://sinhvien-hcmca.digitaledu.vn/TraCuuLichHoc/Index"
 ALERTS_URL = "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
 
+
 def extract_date_iso(text):
     m = re.search(r"(\d{2}/\d{2}/\d{4})", text or "")
     if m:
         return datetime.strptime(m.group(1), "%d/%m/%Y").strftime("%Y-%m-%d"), m.group(1)
     return None, None
+
 
 def extract_date_ranges(text):
     ranges = []
@@ -23,14 +25,17 @@ def extract_date_ranges(text):
         ranges.append((s_iso, e_iso))
     return ranges
 
+
 def extract_periods(text):
     m = re.search(r"(?:Tiết:\s*)?(\d+\s*[-–]\s*\d+)", text or "", re.I)
     if m:
         return re.sub(r"\s*[-–]\s*", " - ", m.group(1).strip())
     return "1 - 5"
 
+
 def clean_lecturer(text):
     return re.sub(r"\s*\([^)]*\)", "", text or "").strip()
+
 
 def try_login_or_select_role(page):
     for step in range(4):
@@ -44,12 +49,16 @@ def try_login_or_select_role(page):
 
         if page.locator("input[type='password']:visible").count() > 0:
             print("  => Đang điền MSSV & PASSWORD...")
-            user_input = page.locator("input[type='text']:visible, input[name*='User']:visible, input[id*='User']:visible, input[name*='Ma']:visible, input[id*='Ma']:visible").first
+            user_input = page.locator(
+                "input[type='text']:visible, input[name*='User']:visible, input[id*='User']:visible, input[name*='Ma']:visible, input[id*='Ma']:visible"
+            ).first
             pass_input = page.locator("input[type='password']:visible").first
             user_input.fill(MSSV)
             pass_input.fill(PASSWORD)
 
-            submit_btn = page.locator("button[type='submit']:visible, input[type='submit']:visible, button:has-text('Đăng nhập'):visible, a:has-text('Đăng nhập'):visible").first
+            submit_btn = page.locator(
+                "button[type='submit']:visible, input[type='submit']:visible, button:has-text('Đăng nhập'):visible, a:has-text('Đăng nhập'):visible"
+            ).first
             submit_btn.click(force=True)
             page.wait_for_load_state("networkidle")
             continue
@@ -65,6 +74,7 @@ def try_login_or_select_role(page):
                 continue
         break
     return False
+
 
 def reset_all_filters(page):
     changed = False
@@ -91,6 +101,7 @@ def reset_all_filters(page):
         page.wait_for_timeout(2000)
     return changed
 
+
 def scrape_base_schedule(page):
     schedule_items = []
     seen = set()
@@ -115,7 +126,6 @@ def scrape_base_schedule(page):
                 if len(cols) < 4:
                     continue
 
-                # Nhận diện linh hoạt theo số cột của dòng (dòng đầy đủ ~11 cột, dòng gộp/tiếp theo ít cột hơn)
                 if len(cols) >= 10:
                     raw_subject = cols[1]
                     raw_code = cols[3]
@@ -125,8 +135,10 @@ def scrape_base_schedule(page):
                     room = cols[9]
                     raw_lecturer = cols[10] if len(cols) > 10 else ""
                 else:
-                    # Tìm ô chứa khoảng ngày dd/mm/yyyy-dd/mm/yyyy
-                    time_idx = next((i for i, c in enumerate(cols) if re.search(r"\d{2}/\d{2}/\d{4}\s*[-–]\s*\d{2}/\d{2}/\d{4}", c)), -1)
+                    time_idx = next(
+                        (i for i, c in enumerate(cols) if re.search(r"\d{2}/\d{2}/\d{4}\s*[-–]\s*\d{2}/\d{2}/\d{4}", c)),
+                        -1,
+                    )
                     if time_idx == -1:
                         time_idx = next((i for i, c in enumerate(cols) if re.search(r"\d{2}/\d{2}/\d{4}", c)), -1)
                     if time_idx == -1:
@@ -176,12 +188,13 @@ def scrape_base_schedule(page):
                         "day": vn_day,
                         "periods": periods,
                         "room": room,
-                        "lecturer": lecturer
+                        "lecturer": lecturer,
                     })
     except Exception as e:
         print("  [Lưu ý] Lỗi khi quét lịch học gốc:", e)
 
     return schedule_items
+
 
 def scrape_qldt_notices(page):
     qldt_items = []
@@ -226,7 +239,7 @@ def scrape_qldt_notices(page):
                 "title": cleaned,
                 "date": d_vn or "",
                 "dept": dept_name,
-                "url": ALERTS_URL
+                "url": ALERTS_URL,
             })
 
         qldt_items.sort(key=lambda x: (0 if "QLĐT" in x["dept"].upper() else 1))
@@ -234,6 +247,7 @@ def scrape_qldt_notices(page):
         print("  [Lưu ý] Lỗi khi quét CanhBao/Index:", e)
 
     return qldt_items[:20]
+
 
 def run():
     if not MSSV or not PASSWORD:
@@ -331,7 +345,7 @@ def run():
                         "periods": orig_periods,
                         "room": "",
                         "reason": "",
-                        "lecturer": lecturer
+                        "lecturer": lecturer,
                     })
 
                 elif table_type == "makeup" and len(cols) >= 8:
@@ -351,7 +365,7 @@ def run():
                         "periods": makeup_periods,
                         "room": room,
                         "reason": reason,
-                        "lecturer": lecturer
+                        "lecturer": lecturer,
                     })
 
                 elif table_type == "sub" and len(cols) >= 8:
@@ -369,7 +383,7 @@ def run():
                         "periods": orig_periods,
                         "room": room,
                         "reason": reason,
-                        "lecturer": sub_lecturer
+                        "lecturer": sub_lecturer,
                     })
 
         qldt_notices = scrape_qldt_notices(page)
@@ -381,12 +395,13 @@ def run():
         "updated_at": now.strftime("%H:%M ngày %d/%m/%Y"),
         "notices": notices,
         "qldt_notices": qldt_notices,
-        "base_schedule": base_schedule
+        "base_schedule": base_schedule,
     }
 
     with open("updates.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
     print(f"Hoàn tất! Đã lưu {len(base_schedule)} dòng lịch gốc, {len(notices)} thông báo lịch và {len(qldt_notices)} thông báo QLĐT.")
+
 
 if __name__ == "__main__":
     run()
