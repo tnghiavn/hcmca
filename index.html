@@ -247,6 +247,63 @@
             return `Bù cho ngày ${origDateVn} do ${reason}`;
         }
 
+        function getSessionInfoForItem(item, dateStr) {
+            const matchKey = (code, subject) => {
+                const c1 = (code || "").trim().toLowerCase();
+                const s1 = (subject || "").trim().toLowerCase();
+                const c2 = (item.code || "").trim().toLowerCase();
+                const s2 = (item.subject || "").trim().toLowerCase();
+                return (c1 && c2 && c1 === c2) || (s1 && s2 && s1 === s2);
+            };
+
+            const sessionDates = new Set();
+            let credits = Number(item.credits) || 0;
+
+            BASE_SCHEDULE.forEach(b => {
+                if (!matchKey(b.code, b.subject)) return;
+                if (!credits && Number(b.credits) > 0) {
+                    credits = Number(b.credits);
+                }
+                const start = parseISODateLocal(b.start);
+                const end = parseISODateLocal(b.end);
+                if (!start || !end) return;
+
+                const cursor = new Date(start.getTime());
+                while (cursor <= end) {
+                    const jsDay = cursor.getDay();
+                    const vnDay = jsDay === 0 ? 8 : jsDay + 1;
+                    if (vnDay === Number(b.day)) {
+                        sessionDates.add(toISODate(cursor));
+                    }
+                    cursor.setDate(cursor.getDate() + 1);
+                }
+            });
+
+            (LIVE_NOTICES || []).forEach(n => {
+                if (n.type === "cancel" && matchKey(n.code, n.subject) && n.date) {
+                    sessionDates.delete(n.date);
+                }
+            });
+
+            (LIVE_NOTICES || []).forEach(n => {
+                if (n.type === "makeup" && matchKey(n.code, n.subject) && n.date) {
+                    sessionDates.add(n.date);
+                }
+            });
+
+            const sorted = [...sessionDates].sort();
+            const idx = sorted.indexOf(dateStr);
+            if (idx === -1) return null;
+
+            const creditSessions = (credits > 0 ? credits : 2) * 3;
+            const totalSessions = Math.max(creditSessions, sorted.length);
+
+            return {
+                current: idx + 1,
+                total: totalSessions
+            };
+        }
+
         function getClassesForDate(date) {
             const target = normalizeDate(date);
             const targetStr = toISODate(target);
@@ -466,7 +523,7 @@
             strip.innerHTML = html;
         }
 
-        function renderCard(item) {
+        function renderCard(item, dateStr) {
             const isOnline = (item.room || "").toLowerCase().includes("online");
             let shiftLabel = `Tiết ${item.periods}`;
             if (item.periods === "1 - 5") {
@@ -474,6 +531,11 @@
             } else if (item.periods === "6 - 10") {
                 shiftLabel = "Chiều • Tiết 6 - 10 (13:00 – 17:00)";
             }
+
+            const sessionInfo = dateStr ? getSessionInfoForItem(item, dateStr) : null;
+            const sessionBadge = sessionInfo
+                ? `<span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-[11px] font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`
+                : "";
 
             const roomBadge = isOnline
                 ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25"
@@ -517,7 +579,10 @@
                     </div>
                     <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
                         <span>GV: <strong class="font-semibold text-slate-700 dark:text-slate-300">${item.lecturer}</strong></span>
-                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${sessionBadge}
+                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
+                        </div>
                     </div>
                     ${item.note ? `<div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs ${noteColor} font-semibold leading-relaxed">${item.note}</div>` : ""}
                 </div>
@@ -527,10 +592,11 @@
         function render() {
             const weekNum = getWeekNumber(selectedDate);
             const jsDay = selectedDate.getDay();
+            const currentDateStr = toISODate(selectedDate);
 
             document.getElementById("current-day-name").innerText = dayNames[jsDay];
             document.getElementById("current-date").innerText = formatDDMMYYYY(selectedDate);
-            document.getElementById("date-picker").value = toISODate(selectedDate);
+            document.getElementById("date-picker").value = currentDateStr;
 
             const selector = document.getElementById("week-selector");
             selector.value = (weekNum >= 1 && weekNum <= TOTAL_WEEKS) ? String(weekNum) : "0";
@@ -548,7 +614,7 @@
                     </div>`;
                 return;
             }
-            container.innerHTML = classes.map(c => renderCard(c)).join("");
+            container.innerHTML = classes.map(c => renderCard(c, currentDateStr)).join("");
         }
 
         function jumpToWeek(weekVal) {
