@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 MSSV = os.environ.get("MSSV")
 PASSWORD = os.environ.get("PASSWORD")
 SCHEDULE_URL = "https://sinhvien-hcmca.digitaledu.vn/TraCuuLichHoc/Index"
+ALERTS_URL = "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
 
 def extract_date_iso(text):
     m = re.search(r"(\d{2}/\d{2}/\d{4})", text or "")
@@ -27,12 +28,10 @@ def try_login_or_select_role(page):
         url = page.url
         print(f"  [Bước {step+1}] URL: {url}")
 
-        # Nếu đã vào bên trong cổng SinhVien hoặc TraCuuLichHoc (không còn ở trang DangNhap) => Đăng nhập thành công!
-        if "DangNhap" not in url and ("/SinhVien" in url or "TraCuuLichHoc" in url):
+        if "DangNhap" not in url and ("/SinhVien" in url or "TraCuuLichHoc" in url or "CanhBao" in url):
             print("  => Đăng nhập thành công!")
             return True
 
-        # Trường hợp 1: Đang ở trang LoginSinhVien (có ô nhập mật khẩu hiển thị)
         if page.locator("input[type='password']:visible").count() > 0:
             print("  => Đang điền MSSV & PASSWORD...")
             user_input = page.locator("input[type='text']:visible, input[name*='User']:visible, input[id*='User']:visible, input[name*='Ma']:visible, input[id*='Ma']:visible").first
@@ -45,7 +44,6 @@ def try_login_or_select_role(page):
             page.wait_for_load_state("networkidle")
             continue
 
-        # Trường hợp 2: Đang ở trang Chọn Vai Trò (ChonVaiTro)
         if "ChonVaiTro" in url:
             print("  => Đang chọn vai trò Sinh viên...")
             role_target = page.locator("a, button, div, span").filter(
@@ -58,6 +56,63 @@ def try_login_or_select_role(page):
         break
     return False
 
+def scrape_qldt_notices(page):
+    qldt_items = []
+    try:
+        print("  => Đang mở trang thông báo CanhBao/Index...")
+        page.goto(ALERTS_URL, timeout=60000)
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(2500)
+
+        # Lấy toàn bộ khối thẻ thông báo chứa nội dung từ Phòng QLĐT / CTSV / Đào tạo
+        cards = page.locator("div, li, a").filter(
+            has_text=re.compile(r"Phòng QLĐT|Phòng CTSV|QLĐT|thông báo", re.I)
+        ).all()
+
+        seen_texts = set()
+        for el in cards:
+            try:
+                raw = " ".join((el.inner_text() or "").split())
+            except Exception:
+                continue
+
+            if len(raw) < 25 or len(raw) > 350:
+                continue
+            if "THÔNG BÁO SINH VIÊN" in raw and len(raw) < 60:
+                continue
+            if not re.search(r"Phòng QLĐT|QLĐT|thông báo lịch|học phần|lịch thi|học phí", raw, re.I):
+                continue
+
+            # Làm sạch chữ "Đã xem" / "Chưa xem" ở cuối nếu dính vào
+            cleaned = re.sub(r"\s*(Đã xem|Chưa xem)\s*$", "", raw).strip()
+            norm_key = re.sub(r"\W+", "", cleaned.lower())[:100]
+            if not norm_key or norm_key in seen_texts:
+                continue
+
+            # Tránh lấy thẻ cha bọc nhiều thông báo
+            if cleaned.count("Phòng ") > 1:
+                continue
+
+            seen_texts.add(norm_key)
+            _, d_vn = extract_date_iso(cleaned)
+
+            dept_match = re.search(r"(Phòng\s+[A-ZĐÀ-Ỹa-zà-ỹ\s]+?)(?=\s+thông báo|\s+-|\s*:)", cleaned)
+            dept_name = dept_match.group(1).strip() if dept_match else "Phòng QLĐT"
+
+            qldt_items.append({
+                "title": cleaned,
+                "date": d_vn or "",
+                "dept": dept_name,
+                "url": ALERTS_URL
+            })
+
+        # Ưu tiên thông báo của Phòng QLĐT lên đầu nếu có nhiều nguồn
+        qldt_items.sort(key=lambda x: (0 if "QLĐT" in x["dept"].upper() else 1))
+    except Exception as e:
+        print("  [Lưu ý] Lỗi khi quét CanhBao/Index:", e)
+
+    return qldt_items[:20]
+
 def run():
     if not MSSV or not PASSWORD:
         raise ValueError("Thiếu biến MSSV hoặc PASSWORD trong GitHub Secrets!")
@@ -65,6 +120,7 @@ def run():
     vn_tz = timezone(timedelta(hours=7))
     now = datetime.now(vn_tz)
     notices = []
+    qldt_notices = []
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -77,7 +133,6 @@ def run():
 
         try_login_or_select_role(page)
 
-        # Điều hướng thẳng sang trang Tra cứu lịch học
         if "TraCuuLichHoc" not in page.url:
             print("2. Đang mở trang TraCuuLichHoc/Index...")
             page.goto(SCHEDULE_URL, timeout=60000)
@@ -190,16 +245,21 @@ def run():
                         "lecturer": sub_lecturer
                     })
 
+        # Quét thông báo từ CanhBao/Index
+        qldt_notices = scrape_qldt_notices(page)
+        print(f"6. Tìm thấy {len(qldt_notices)} thông báo QLĐT.")
+
         browser.close()
 
     output = {
         "updated_at": now.strftime("%H:%M ngày %d/%m/%Y"),
-        "notices": notices
+        "notices": notices,
+        "qldt_notices": qldt_notices
     }
 
     with open("updates.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"Hoàn tất! Đã lưu {len(notices)} thông báo vào updates.json.")
+    print(f"Hoàn tất! Đã lưu {len(notices)} thông báo lịch và {len(qldt_notices)} thông báo QLĐT vào updates.json.")
 
 if __name__ == "__main__":
     run()
