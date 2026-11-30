@@ -1,60 +1,214 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch Học HK1 (2026–2027)</title>
+    <title>Lịch Học - Học viện Cán bộ TP.HCM</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4 font-sans select-none">
+<body class="bg-slate-100 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen p-4 font-sans select-none transition-colors duration-200">
 
     <div class="max-w-md mx-auto">
-        <!-- Header điều hướng -->
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 mb-4 shadow-lg">
-            <!-- Hàng trên: Tiêu đề Tuần + Nút Hôm nay + Dropdown chọn Tuần -->
-            <div class="flex justify-between items-center gap-2 mb-3">
-                <h1 id="current-week-title" class="text-xl font-bold text-emerald-400"></h1>
+        <!-- Header chính -->
+        <div class="bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 mb-4 shadow-sm">
+            <!-- Hàng 1: Logo HCA + Tên trường + Nút Sáng/Tối + Hôm nay -->
+            <div class="flex justify-between items-center gap-2 mb-3.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Logo Học viện Cán bộ TP.HCM (Canvas sắc nét) -->
+                    <div class="w-11 h-11 rounded-full shrink-0 overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center">
+                        <canvas id="hca-logo" width="120" height="120" class="w-full h-full"></canvas>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-tight leading-tight truncate">
+                            HỌC VIỆN CÁN BỘ
+                        </div>
+                        <h1 class="text-lg font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+                            Lịch học
+                        </h1>
+                    </div>
+                </div>
 
-                <div class="flex items-center gap-1.5">
-                    <button onclick="resetToday()" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold active:scale-95 transition">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="toggleTheme()" id="theme-btn" title="Đổi giao diện Sáng / Tối" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 active:scale-95 transition">
+                        <span id="theme-icon">☀️</span>
+                    </button>
+                    <button onclick="resetToday()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-500/20 active:scale-95 transition">
                         Hôm nay
                     </button>
-                    <select id="week-selector" onchange="jumpToWeek(this.value)" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
-                    </select>
                 </div>
             </div>
 
-            <!-- Hàng dưới: Nút lùi/tới ngày + Thứ & Ngày tách 2 dòng to rõ ở giữa -->
-            <div class="flex items-stretch justify-between gap-2 pt-2.5 border-t border-slate-800/80">
-                <button onclick="changeDay(-1)" title="Hôm qua" class="px-4 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-bold flex items-center justify-center active:scale-95 transition">
-                    ◀
+            <!-- Hàng 2: Dropdown chọn Tuần ở giữa -->
+            <div class="flex justify-center mb-2.5">
+                <div class="relative inline-block">
+                    <select id="week-selector" onchange="jumpToWeek(this.value)" class="appearance-none bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold pl-3.5 pr-7 py-1.5 rounded-full border border-emerald-500/25 focus:outline-none cursor-pointer">
+                    </select>
+                    <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-emerald-600 dark:text-emerald-400">▼</span>
+                </div>
+            </div>
+
+            <!-- Hàng 3: Nút lùi/tới ngày + Thứ & Ngày tách 2 dòng lớn ở giữa -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <button onclick="changeDay(-1)" title="Ngày trước" class="w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                    ❮
                 </button>
 
-                <label class="relative flex-1 py-2 px-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl border border-slate-700/70 flex flex-col items-center justify-center cursor-pointer transition">
-                    <span id="current-day-name" class="text-xs text-slate-400 font-semibold"></span>
+                <label class="relative flex-1 py-1.5 px-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/40 flex flex-col items-center justify-center cursor-pointer transition">
+                    <span id="current-day-name" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <span id="current-date" class="text-lg text-white font-extrabold tracking-wide"></span>
-                        <span class="text-sm text-emerald-400">📅</span>
+                        <span id="current-date" class="text-xl font-black text-slate-900 dark:text-white tracking-wide"></span>
+                        <span class="text-sm text-emerald-500">📅</span>
                     </div>
                     <input type="date" id="date-picker" onchange="jumpToDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
                 </label>
 
-                <button onclick="changeDay(1)" title="Ngày mai" class="px-4 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-sm font-bold flex items-center justify-center active:scale-95 transition">
-                    ▶
+                <button onclick="changeDay(1)" title="Ngày sau" class="w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                    ❯
+                </button>
+            </div>
+
+            <!-- Hàng 4: Dải chọn nhanh 7 ngày trong tuần (T2 -> CN) -->
+            <div id="week-strip" class="grid grid-cols-7 gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80"></div>
+        </div>
+
+        <!-- Danh sách thẻ môn học trong ngày -->
+        <div id="schedule-container" class="space-y-3"></div>
+
+        <!-- Mục XEM NHANH -->
+        <div class="mt-4 bg-white dark:bg-[#0c1322] p-3.5 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+            <div class="text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                XEM NHANH
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="jumpToDate('2026-11-30')" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/60 active:scale-95 transition">
+                    30/11 (Thường)
+                </button>
+                <button onclick="jumpToDate('2026-11-27')" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-500/30 active:scale-95 transition">
+                    27/11 (NGHỈ)
+                </button>
+                <button onclick="jumpToDate('2026-10-27')" class="py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 active:scale-95 transition">
+                    27/10 (HỌC BÙ)
+                </button>
+                <button onclick="jumpToDate('2026-10-26')" class="py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 active:scale-95 transition">
+                    26/10 (HỌC BÙ)
                 </button>
             </div>
         </div>
 
-        <!-- Khu vực hiển thị môn học trong ngày -->
-        <div id="schedule-container" class="space-y-3"></div>
-
-        <!-- Trạng thái đồng bộ tự động -->
-        <div class="mt-6 text-center text-xs text-slate-500">
-            Đồng bộ ESSOFT: <span id="sync-status" class="text-slate-400 font-medium">Đang kiểm tra...</span>
+        <!-- Trạng thái đồng bộ dữ liệu -->
+        <div class="mt-4 mb-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            Đồng bộ ESSOFT: <span id="sync-status" class="font-semibold text-slate-500 dark:text-slate-400">Đang kiểm tra...</span>
         </div>
     </div>
 
     <script>
+        // Vẽ Logo Học viện Cán bộ TP.HCM (HCA)
+        function drawHCALogo() {
+            const canvas = document.getElementById('hca-logo');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = 60, cy = 60, r = 56;
+
+            ctx.clearRect(0, 0, 120, 120);
+
+            // Nền tròn đỏ phía trên
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.fillStyle = '#E31E24';
+            ctx.fillRect(0, 0, 120, 86);
+
+            // Nền xanh dương đậm phía dưới
+            ctx.fillStyle = '#294380';
+            ctx.fillRect(0, 85, 120, 35);
+
+            // Đường phân cách trắng
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 84, 120, 2);
+
+            // Tòa nhà trắng cách điệu ở giữa
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(14, 66, 26, 18);
+            ctx.fillRect(46, 56, 32, 28);
+            ctx.fillRect(78, 72, 28, 12);
+            // Mái vòm tòa nhà chính
+            ctx.beginPath();
+            ctx.moveTo(46, 56);
+            ctx.quadraticCurveTo(62, 48, 78, 52);
+            ctx.lineTo(78, 56);
+            ctx.closePath();
+            ctx.fill();
+
+            // Chi tiết cửa sổ xám
+            ctx.fillStyle = '#808285';
+            for (let y = 69; y <= 80; y += 3.5) {
+                ctx.fillRect(19, y, 5, 1.8);
+            }
+            ctx.fillRect(28, 69, 2, 13);
+            ctx.fillRect(32, 69, 2, 13);
+            ctx.fillRect(50, 60, 24, 2);
+            ctx.fillRect(50, 65, 24, 2);
+            for (let y = 75; y <= 81; y += 3) {
+                ctx.fillRect(55, y, 10, 1.6);
+                ctx.fillRect(68, y, 10, 1.6);
+                ctx.fillRect(82, y, 16, 1.6);
+            }
+
+            // Lá cờ đỏ sao vàng tung bay phía trên
+            ctx.fillStyle = '#ED1C24';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(35, 24);
+            ctx.quadraticCurveTo(60, 14, 90, 22);
+            ctx.lineTo(83, 52);
+            ctx.quadraticCurveTo(56, 44, 28, 54);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Ngôi sao vàng 5 cánh
+            ctx.fillStyle = '#FFF200';
+            const sx = 59, sy = 34, spikes = 5, outerR = 10, innerR = 4.2;
+            let rot = Math.PI / 2 * 3;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - outerR);
+            for (let i = 0; i < spikes; i++) {
+                ctx.lineTo(sx + Math.cos(rot) * outerR, sy + Math.sin(rot) * outerR);
+                rot += Math.PI / spikes;
+                ctx.lineTo(sx + Math.cos(rot) * innerR, sy + Math.sin(rot) * innerR);
+                rot += Math.PI / spikes;
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Chữ HCA trắng lớn ở đáy xanh
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 21px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('HCA', 60, 105);
+
+            ctx.restore();
+
+            // Viền ngoài cùng
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
         const SEMESTER_START = new Date("2026-08-31T00:00:00");
         const TOTAL_WEEKS = 19;
 
@@ -78,9 +232,40 @@
             { subject: "Quyền lực chính trị", code: "0126000413_3", start: "2026-11-16", end: "2026-11-22", day: 7, periods: "1 - 5", room: "Online 6", lecturer: "Hoàng Văn Tú" }
         ];
 
-        let LIVE_NOTICES = [];
+        // Dữ liệu dự phòng từ ESSOFT (tự động ghi đè khi updates.json tải xong)
+        let LIVE_NOTICES = [
+            { type: "cancel", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-09-15", orig_date_vn: "15/09/2026", date: "2026-09-15", periods: "1 - 5", room: "", reason: "", lecturer: "Nguyễn Thị Thanh Huyền" },
+            { type: "cancel", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-10-13", orig_date_vn: "13/10/2026", date: "2026-10-13", periods: "1 - 5", room: "", reason: "", lecturer: "Nguyễn Thị Thanh Huyền" },
+            { type: "cancel", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-14", orig_date_vn: "14/09/2026", date: "2026-09-14", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
+            { type: "cancel", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-21", orig_date_vn: "21/09/2026", date: "2026-09-21", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
+            { type: "cancel", code: "0126000436", subject: "Xử lý tình huống chính trị", orig_date: "2026-11-18", orig_date_vn: "18/11/2026", date: "2026-11-18", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
+            { type: "cancel", code: "0126000436", subject: "Xử lý tình huống chính trị", orig_date: "2026-11-27", orig_date_vn: "27/11/2026", date: "2026-11-27", periods: "1 - 5", room: "", reason: "", lecturer: "Hoàng Văn Tú" },
+            { type: "makeup", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-09-15", orig_date_vn: "15/09/2026", date: "2026-10-20", periods: "1 - 5", room: "Online 1", reason: "Dạy bù cho ngày 15/9/2026 vì GV đi học lớp kiểm định giáo dục", lecturer: "Nguyễn Thị Thanh Huyền" },
+            { type: "makeup", code: "0126000214", subject: "Văn hóa chính trị", orig_date: "2026-10-13", orig_date_vn: "13/10/2026", date: "2026-10-27", periods: "1 - 5", room: "Online 1", reason: "Dạy bù cho ngày nghỉ 13/10/2026 do GV bận công việc gia đình", lecturer: "Nguyễn Thị Thanh Huyền" },
+            { type: "makeup", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-14", orig_date_vn: "14/09/2026", date: "2026-10-26", periods: "1 - 5", room: "Hội trường A3-1", reason: "Học kiểm định", lecturer: "Hoàng Văn Tú" },
+            { type: "makeup", code: "0126000216", subject: "Chính trị học so sánh", orig_date: "2026-09-21", orig_date_vn: "21/09/2026", date: "2026-10-19", periods: "1 - 5", room: "Hội trường A3-1", reason: "giảng bù cho ngày 21/9/2026 tham gia Lễ khai giảng năm học 2026-2027", lecturer: "Hoàng Văn Tú" }
+        ];
+
         let selectedDate = new Date();
         const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+        const shortDays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+        function initTheme() {
+            const saved = localStorage.getItem("hcmca_theme");
+            if (saved === "light") {
+                document.documentElement.classList.remove("dark");
+                document.getElementById("theme-icon").innerText = "🌙";
+            } else {
+                document.documentElement.classList.add("dark");
+                document.getElementById("theme-icon").innerText = "☀️";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem("hcmca_theme", isDark ? "dark" : "light");
+            document.getElementById("theme-icon").innerText = isDark ? "☀️" : "🌙";
+        }
 
         function normalizeDate(d) {
             const copy = new Date(d);
@@ -115,14 +300,12 @@
         function formatMakeupNote(origDateVn, rawReason) {
             const reason = (rawReason || "").trim();
             if (!reason) return `Bù cho ngày ${origDateVn}`;
-
             if (/^(dạy|giảng)\s*bù\s*cho\s*ngày/i.test(reason)) {
                 return reason
                     .replace(/^(dạy|giảng)\s*bù\s*cho\s*ngày(\s*nghỉ)?/i, "Bù cho ngày")
                     .replace(/\s+/g, " ")
                     .trim();
             }
-
             return `Bù cho ngày ${origDateVn} do ${reason}`;
         }
 
@@ -148,7 +331,6 @@
 
                 if (matchedCancel) {
                     const isSub = matchedCancel.type === "sub";
-                    // Tìm xem buổi nghỉ này đã có dòng dạy bù ghi lý do chưa
                     const linkedMakeup = LIVE_NOTICES.find(m =>
                         m.type === "makeup" &&
                         m.orig_date === targetStr &&
@@ -189,46 +371,102 @@
             return result;
         }
 
+        function renderWeekStrip() {
+            const strip = document.getElementById("week-strip");
+            const current = normalizeDate(selectedDate);
+            const dayOfWeek = current.getDay();
+            const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(current);
+            monday.setDate(current.getDate() + diffToMonday);
+
+            let html = "";
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const iso = toISODate(d);
+                const isSelected = iso === toISODate(current);
+                const dayClasses = getClassesForDate(d);
+
+                let dotColor = "";
+                if (dayClasses.some(c => c.isCancelled)) {
+                    dotColor = isSelected ? "bg-white" : "bg-rose-500";
+                } else if (dayClasses.some(c => c.isMakeup)) {
+                    dotColor = isSelected ? "bg-white" : "bg-emerald-500";
+                } else if (dayClasses.length > 0) {
+                    dotColor = isSelected ? "bg-white" : "bg-slate-400 dark:bg-slate-500";
+                }
+
+                const btnStyle = isSelected
+                    ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/25"
+                    : "hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300";
+
+                const labelColor = isSelected ? "text-emerald-100" : "text-slate-400 dark:text-slate-500";
+
+                html += `
+                    <button onclick="jumpToDate('${iso}')" class="flex flex-col items-center py-2 rounded-2xl transition active:scale-95 ${btnStyle}">
+                        <span class="text-[10px] font-bold ${labelColor}">${shortDays[i]}</span>
+                        <span class="text-sm font-extrabold mt-0.5">${d.getDate()}</span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotColor || 'opacity-0'}"></span>
+                    </button>
+                `;
+            }
+            strip.innerHTML = html;
+        }
+
         function renderCard(item) {
             const isOnline = (item.room || "").toLowerCase().includes("online");
-            const shiftLabel = item.periods === "1 - 5" ? "Sáng • Tiết 1 - 5" : (item.periods === "6 - 10" ? "Chiều • Tiết 6 - 10" : `Tiết ${item.periods}`);
+            let shiftLabel = `Tiết ${item.periods}`;
+            if (item.periods === "1 - 5") {
+                shiftLabel = "Sáng • Tiết 1 - 5 (07:00 – 11:00)";
+            } else if (item.periods === "6 - 10") {
+                shiftLabel = "Chiều • Tiết 6 - 10 (13:00 – 17:00)";
+            }
 
             const roomBadge = isOnline
-                ? "bg-sky-500/15 text-sky-400 border border-sky-500/30"
-                : "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+                ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25";
 
             let statusBadge = "";
+            let leftBarColor = "border-l-slate-300 dark:border-l-slate-700";
+
             if (item.isCancelled) {
-                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-rose-500/15 text-rose-500 border-2 border-rose-500 text-xs font-extrabold uppercase tracking-wider rounded-lg">NGHỈ</span>`;
+                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-rose-500/10 text-rose-600 dark:text-rose-500 border-2 border-rose-500 text-xs font-black uppercase tracking-wider rounded-lg">NGHỈ</span>`;
+                leftBarColor = "border-l-rose-500";
             } else if (item.isMakeup) {
-                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-emerald-500/15 text-emerald-400 border-2 border-emerald-500 text-xs font-extrabold uppercase tracking-wider rounded-lg">HỌC BÙ</span>`;
+                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-2 border-emerald-500 text-xs font-black uppercase tracking-wider rounded-lg">HỌC BÙ</span>`;
+                leftBarColor = "border-l-emerald-500";
             } else if (item.isSub) {
-                statusBadge = `<span class="shrink-0 px-2.5 py-0.5 bg-amber-500/15 text-amber-400 border border-amber-500 text-xs font-bold uppercase tracking-wider rounded-lg">DẠY THAY</span>`;
+                statusBadge = `<span class="shrink-0 px-2.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500 text-xs font-bold uppercase tracking-wider rounded-lg">DẠY THAY</span>`;
+                leftBarColor = "border-l-amber-500";
+            } else {
+                leftBarColor = "border-l-emerald-500/70";
             }
 
             const noteColor = item.isCancelled
-                ? "text-rose-400"
-                : (item.isMakeup ? "text-emerald-400" : "text-amber-400");
+                ? "text-rose-600 dark:text-rose-400"
+                : (item.isMakeup ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400");
 
             return `
-                <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm">
-                    <div class="flex justify-between items-center gap-2 mb-2.5">
-                        <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-semibold rounded-lg">
-                            ${shiftLabel}
+                <div class="bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 border-l-4 ${leftBarColor} shadow-sm transition-colors">
+                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg">
+                            <span>🕒</span> ${shiftLabel}
                         </span>
-                        <span class="px-2.5 py-1 ${roomBadge} text-xs font-bold rounded-lg">
+                    </div>
+                    <div class="mb-2.5">
+                        <span class="inline-block px-2.5 py-1 ${roomBadge} text-xs font-extrabold rounded-lg">
                             ${item.room}
                         </span>
                     </div>
-                    <div class="flex justify-between items-center gap-2 mb-1.5">
-                        <h2 class="text-base font-bold text-white leading-snug">${item.subject}</h2>
+                    <div class="flex justify-between items-center gap-2 mb-2">
+                        <h2 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${item.subject}</h2>
                         ${statusBadge}
                     </div>
-                    <div class="flex justify-between items-center text-xs text-slate-400">
-                        <span>GV: ${item.lecturer}</span>
-                        <span class="text-slate-500">${item.code}</span>
+                    <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
+                        <span>GV: <strong class="font-semibold text-slate-700 dark:text-slate-300">${item.lecturer}</strong></span>
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
                     </div>
-                    ${item.note ? `<div class="mt-2.5 pt-2 border-t border-slate-800 text-xs ${noteColor} font-medium leading-relaxed">${item.note}</div>` : ""}
+                    ${item.note ? `<div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs ${noteColor} font-semibold leading-relaxed">${item.note}</div>` : ""}
                 </div>
             `;
         }
@@ -240,18 +478,20 @@
             document.getElementById("current-day-name").innerText = dayNames[jsDay];
             document.getElementById("current-date").innerText = selectedDate.toLocaleDateString('vi-VN');
             document.getElementById("date-picker").value = toISODate(selectedDate);
-            document.getElementById("current-week-title").innerText = weekNum > 0 ? `Tuần học thứ ${weekNum}` : "Ngoài học kỳ";
 
             const selector = document.getElementById("week-selector");
             selector.value = (weekNum >= 1 && weekNum <= TOTAL_WEEKS) ? String(weekNum) : "0";
+
+            renderWeekStrip();
 
             const container = document.getElementById("schedule-container");
             const classes = getClassesForDate(selectedDate);
 
             if (classes.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-12 bg-slate-900/50 rounded-2xl border border-slate-800/60">
-                        <p class="text-slate-400 text-sm">Không có lịch học trong ngày này.</p>
+                    <div class="text-center py-12 bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+                        <div class="text-2xl mb-1.5">☕</div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Không có lịch học trong ngày này.</p>
                     </div>`;
                 return;
             }
@@ -283,6 +523,8 @@
             render();
         }
 
+        initTheme();
+        drawHCALogo();
         initWeekSelector();
         render();
 
@@ -290,13 +532,15 @@
             .then(res => res.ok ? res.json() : null)
             .then(data => {
                 if (data) {
-                    LIVE_NOTICES = data.notices || [];
-                    document.getElementById("sync-status").innerText = data.updated_at || "Chưa đồng bộ";
+                    if (Array.isArray(data.notices) && data.notices.length > 0) {
+                        LIVE_NOTICES = data.notices;
+                    }
+                    document.getElementById("sync-status").innerText = data.updated_at || "Đã đồng bộ";
                     render();
                 }
             })
             .catch(() => {
-                document.getElementById("sync-status").innerText = "Đang dùng lịch gốc học kỳ";
+                document.getElementById("sync-status").innerText = "Dữ liệu tích hợp sẵn";
             });
     </script>
 </body>
