@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,14 +13,60 @@
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Chế độ Blossom (giao diện sáng tông hồng) */
+        html.blossom-theme body {
+            background-color: #fdf2f7;
+            color: #3b0a24;
+        }
+
+        html.blossom-theme .app-card {
+            background-color: #ffffff;
+            border-color: #fbcfe8;
+        }
+
+        html.blossom-theme .app-soft-btn {
+            background-color: #fce7f3;
+            border-color: #f9a8d4;
+            color: #9d174d;
+        }
+
+        html.blossom-theme .app-accent-btn {
+            background-color: #ec4899;
+            box-shadow: 0 4px 12px -2px rgba(236, 72, 153, 0.3);
+        }
+        html.blossom-theme .app-accent-btn:hover {
+            background-color: #db2777;
+        }
+
+        html.blossom-theme .app-week-pill {
+            background-color: rgba(236, 72, 153, 0.12);
+            border-color: rgba(236, 72, 153, 0.35);
+            color: #be185d;
+        }
+
+        html.blossom-theme .app-selected-day {
+            background-color: #ec4899 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px -2px rgba(236, 72, 153, 0.35);
+        }
+
+        html.blossom-theme .app-chip {
+            background-color: #fce7f3;
+            color: #831843;
+        }
+
+        html.blossom-theme .app-divider {
+            border-color: #fbcfe8;
+        }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen p-4 font-sans select-none transition-colors duration-200">
 
     <div class="max-w-md mx-auto">
         <!-- Header chính -->
-        <div class="bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 mb-4 shadow-sm">
-            <!-- Hàng 1: Logo HCA + Tên trường + Nút Sáng/Tối + Hôm nay -->
+        <div class="app-card bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 mb-4 shadow-sm">
+            <!-- Hàng 1: Logo HCA + Tên trường + Nút Sáng/Tối/Blossom + Hôm nay -->
             <div class="flex justify-between items-center gap-2 mb-3.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-11 h-11 rounded-full shrink-0 overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center">
@@ -37,10 +83,10 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="toggleTheme()" id="theme-btn" title="Đổi giao diện Sáng / Tối" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 active:scale-95 transition">
-                        <span id="theme-icon">☀️</span>
+                    <button onclick="cycleTheme()" id="theme-btn" title="Đổi giao diện (Sáng / Tối / Blossom)" class="app-soft-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 active:scale-95 transition">
+                        <span id="theme-icon">🌙</span>
                     </button>
-                    <button onclick="resetToday()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-500/20 active:scale-95 transition">
+                    <button onclick="resetToday()" class="app-accent-btn px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-500/20 active:scale-95 transition">
                         Hôm nay
                     </button>
                 </div>
@@ -49,15 +95,15 @@
             <!-- Hàng 2: Dropdown chọn Tuần ở giữa -->
             <div class="flex justify-center mb-2.5">
                 <div class="relative inline-block">
-                    <select id="week-selector" onchange="jumpToWeek(this.value)" class="appearance-none bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold pl-3.5 pr-7 py-1.5 rounded-full border border-emerald-500/25 focus:outline-none cursor-pointer">
+                    <select id="week-selector" onchange="jumpToWeek(this.value)" class="app-week-pill appearance-none bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold pl-3.5 pr-7 py-1.5 rounded-full border border-emerald-500/25 focus:outline-none cursor-pointer">
                     </select>
-                    <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-emerald-600 dark:text-emerald-400">▼</span>
+                    <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] opacity-80">▼</span>
                 </div>
             </div>
 
             <!-- Hàng 3: Nút lùi/tới ngày + Thứ & Ngày tách 2 dòng lớn ở giữa -->
             <div class="flex items-center justify-between gap-2 mb-3.5">
-                <button onclick="changeDay(-1)" title="Ngày trước" class="w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                <button onclick="changeDay(-1)" title="Ngày trước" class="app-soft-btn w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
                     ❮
                 </button>
 
@@ -65,25 +111,25 @@
                     <span id="current-day-name" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="current-date" class="text-xl font-black text-slate-900 dark:text-white tracking-wide"></span>
-                        <span class="text-sm text-emerald-500">📅</span>
+                        <span class="text-sm">📅</span>
                     </div>
                     <input type="date" id="date-picker" onchange="jumpToDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
                 </label>
 
-                <button onclick="changeDay(1)" title="Ngày sau" class="w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                <button onclick="changeDay(1)" title="Ngày sau" class="app-soft-btn w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
                     ❯
                 </button>
             </div>
 
             <!-- Hàng 4: Dải chọn nhanh 7 ngày trong tuần (ô vuông nhỏ gọn T2 -> CN) -->
-            <div id="week-strip" class="grid grid-cols-7 gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80"></div>
+            <div id="week-strip" class="app-divider grid grid-cols-7 gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80"></div>
         </div>
 
         <!-- Danh sách thẻ môn học trong ngày -->
         <div id="schedule-container" class="space-y-3"></div>
 
         <!-- Mục XEM NHANH (4 sự kiện thay đổi gần nhất + nút loa thông báo QLĐT góc phải) -->
-        <div class="mt-4 bg-white dark:bg-[#0c1322] p-3.5 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+        <div class="app-card mt-4 bg-white dark:bg-[#0c1322] p-3.5 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
             <div class="relative flex items-center justify-center mb-2.5">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     XEM NHANH
@@ -104,8 +150,8 @@
 
     <!-- Modal Thông báo Phòng QLĐT -->
     <div id="qldt-modal" onclick="if(event.target===this) closeQldtModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-        <div class="w-full max-w-md bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-xl max-h-[80vh] flex flex-col">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="app-card w-full max-w-md bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-xl max-h-[80vh] flex flex-col">
+            <div class="app-divider flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2">
                     <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-sm">🔊</span>
                     <div>
@@ -113,7 +159,7 @@
                         <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Thông báo Phòng QLĐT</h3>
                     </div>
                 </div>
-                <button onclick="closeQldtModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold text-xs flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700">
+                <button onclick="closeQldtModal()" class="app-soft-btn w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold text-xs flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700">
                     ✕
                 </button>
             </div>
@@ -125,12 +171,15 @@
         const SEMESTER_START = new Date("2026-08-31T00:00:00");
         const TOTAL_WEEKS = 19;
         const SEEN_QLDT_KEY = "hcmca_seen_qldt_ids";
+        const THEME_MODE_KEY = "hcmca_theme_mode";
+        const THEME_MODES = ["light", "dark", "blossom"];
 
         const BASE_SCHEDULE = [];
         let LIVE_NOTICES = [];
         let QLDT_NOTICES = [];
 
         let selectedDate = new Date();
+        let currentThemeMode = "light";
         const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
         const shortDays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -190,21 +239,51 @@
             }
         }
 
-        function initTheme() {
-            const saved = localStorage.getItem("hcmca_theme");
-            if (saved === "light") {
-                document.documentElement.classList.remove("dark");
-                document.getElementById("theme-icon").innerText = "🌙";
+        function isBlossomEnabled() {
+            return currentThemeMode === "blossom";
+        }
+
+        function applyThemeMode(mode) {
+            currentThemeMode = THEME_MODES.includes(mode) ? mode : "light";
+            const isDark = currentThemeMode === "dark";
+            const isBlossom = currentThemeMode === "blossom";
+
+            document.documentElement.classList.toggle("dark", isDark);
+            document.documentElement.classList.toggle("blossom-theme", isBlossom);
+
+            const iconEl = document.getElementById("theme-icon");
+            const btnEl = document.getElementById("theme-btn");
+
+            if (currentThemeMode === "light") {
+                iconEl.innerText = "🌙";
+                btnEl.title = "Đang dùng: Sáng • Bấm để đổi Tối";
+            } else if (currentThemeMode === "dark") {
+                iconEl.innerText = "☀️";
+                btnEl.title = "Đang dùng: Tối • Bấm để đổi Blossom";
             } else {
-                document.documentElement.classList.add("dark");
-                document.getElementById("theme-icon").innerText = "☀️";
+                iconEl.innerText = "🌸";
+                btnEl.title = "Đang dùng: Blossom • Bấm để đổi Sáng";
             }
         }
 
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle("dark");
-            localStorage.setItem("hcmca_theme", isDark ? "dark" : "light");
-            document.getElementById("theme-icon").innerText = isDark ? "☀️" : "🌙";
+        function initTheme() {
+            let savedMode = localStorage.getItem(THEME_MODE_KEY);
+            if (!savedMode) {
+                const legacyPink = localStorage.getItem("hcmca_pink") === "on";
+                const legacyDark = localStorage.getItem("hcmca_theme") === "dark";
+                if (legacyPink) savedMode = "blossom";
+                else if (legacyDark) savedMode = "dark";
+                else savedMode = "light";
+            }
+            applyThemeMode(savedMode);
+        }
+
+        function cycleTheme() {
+            const idx = THEME_MODES.indexOf(currentThemeMode);
+            const nextMode = THEME_MODES[(idx + 1) % THEME_MODES.length];
+            localStorage.setItem(THEME_MODE_KEY, nextMode);
+            applyThemeMode(nextMode);
+            render();
         }
 
         function normalizeDate(d) {
@@ -542,7 +621,7 @@
                 }
 
                 const btnStyle = isSelected
-                    ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/25"
+                    ? "app-selected-day bg-emerald-500 text-white shadow-sm shadow-emerald-500/25"
                     : "hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300";
 
                 const labelColor = isSelected ? "text-emerald-100" : "text-slate-400 dark:text-slate-500";
@@ -559,6 +638,7 @@
         }
 
         function renderCard(item, dateStr) {
+            const blossom = isBlossomEnabled();
             const isOnline = (item.room || "").toLowerCase().includes("online");
             let shiftLabel = `Tiết ${item.periods}`;
             if (item.periods === "1 - 5") {
@@ -569,7 +649,9 @@
 
             const sessionInfo = dateStr ? getSessionInfoForItem(item, dateStr) : null;
             const sessionBadge = sessionInfo
-                ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 text-xs font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`
+                ? (blossom
+                    ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-700 border border-pink-500/30 text-xs font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`
+                    : `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 text-xs font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`)
                 : "";
 
             const roomBadge = isOnline
@@ -577,7 +659,7 @@
                 : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25";
 
             let statusBadge = "";
-            let leftBarColor = "border-l-slate-300 dark:border-l-slate-700";
+            let leftBarColor = blossom ? "border-l-pink-400" : "border-l-slate-300 dark:border-l-slate-700";
 
             if (item.isCancelled) {
                 statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-rose-500/10 text-rose-600 dark:text-rose-500 border-2 border-rose-500 text-xs font-black uppercase tracking-wider rounded-lg">NGHỈ</span>`;
@@ -589,7 +671,7 @@
                 statusBadge = `<span class="shrink-0 px-2.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500 text-xs font-bold uppercase tracking-wider rounded-lg">DẠY THAY</span>`;
                 leftBarColor = "border-l-amber-500";
             } else {
-                leftBarColor = "border-l-emerald-500/70";
+                leftBarColor = blossom ? "border-l-pink-500" : "border-l-emerald-500/70";
             }
 
             const noteColor = item.isCancelled
@@ -597,9 +679,9 @@
                 : (item.isMakeup ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400");
 
             return `
-                <div class="bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 border-l-4 ${leftBarColor} shadow-sm transition-colors">
+                <div class="app-card bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 border-l-4 ${leftBarColor} shadow-sm transition-colors">
                     <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg">
+                        <span class="app-chip inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg">
                             <span>🕒</span> ${shiftLabel}
                         </span>
                         ${sessionBadge}
@@ -615,9 +697,9 @@
                     </div>
                     <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
                         <span>GV: <strong class="font-semibold text-slate-700 dark:text-slate-300">${item.lecturer}</strong></span>
-                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
+                        <span class="app-chip px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
                     </div>
-                    ${item.note ? `<div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs ${noteColor} font-semibold leading-relaxed">${item.note}</div>` : ""}
+                    ${item.note ? `<div class="app-divider mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs ${noteColor} font-semibold leading-relaxed">${item.note}</div>` : ""}
                 </div>
             `;
         }
@@ -641,7 +723,7 @@
 
             if (classes.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-12 bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+                    <div class="app-card text-center py-12 bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
                         <div class="text-2xl mb-1.5">☕</div>
                         <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Không có lịch học trong ngày này.</p>
                     </div>`;
