@@ -24,7 +24,7 @@
             <div class="flex justify-between items-center gap-2 mb-3.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-11 h-11 rounded-full shrink-0 overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center">
-                        <canvas id="hca-logo" width="120" height="120" class="w-full h-full"></canvas>
+                        <canvas id="hca-logo" width="320" height="320" class="w-full h-full"></canvas>
                     </div>
                     <div class="min-w-0">
                         <div class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-tight leading-tight truncate">
@@ -121,66 +121,98 @@
     </div>
 
     <script>
+        function drawArcText(ctx, text, cx, cy, radius, startAngle, endAngle, flip) {
+            const chars = Array.from(text);
+            if (chars.length === 0) return;
+            const totalSpan = endAngle - startAngle;
+            const step = chars.length > 1 ? totalSpan / (chars.length - 1) : 0;
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            chars.forEach((ch, idx) => {
+                const angle = startAngle + idx * step;
+                const x = cx + Math.cos(angle) * radius;
+                const y = cy + Math.sin(angle) * radius;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle + (flip ? -Math.PI / 2 : Math.PI / 2));
+                ctx.fillText(ch, 0, 0);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
         function drawHCALogo() {
             const canvas = document.getElementById('hca-logo');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const cx = 60, cy = 60, r = 56;
+            const cx = 160, cy = 160, r = 152;
 
-            ctx.clearRect(0, 0, 120, 120);
+            ctx.clearRect(0, 0, 320, 320);
+
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.clip();
 
+            // Vùng đỏ trên và giữa
             ctx.fillStyle = '#E31E24';
-            ctx.fillRect(0, 0, 120, 86);
+            ctx.fillRect(0, 0, 320, 232);
 
+            // Vùng xanh dương đậm phía dưới
             ctx.fillStyle = '#294380';
-            ctx.fillRect(0, 85, 120, 35);
+            ctx.fillRect(0, 229, 320, 91);
 
+            // Đường phân cách ngang trắng
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 84, 120, 2);
+            ctx.fillRect(0, 226, 320, 4);
 
+            // Tòa nhà trắng ở giữa
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(14, 66, 26, 18);
-            ctx.fillRect(46, 56, 32, 28);
-            ctx.fillRect(78, 72, 28, 12);
+            ctx.fillRect(36, 178, 72, 48);
+            ctx.fillRect(122, 148, 88, 78);
+            ctx.fillRect(212, 194, 74, 32);
             ctx.beginPath();
-            ctx.moveTo(46, 56);
-            ctx.quadraticCurveTo(62, 48, 78, 52);
-            ctx.lineTo(78, 56);
+            ctx.moveTo(122, 148);
+            ctx.quadraticCurveTo(166, 128, 210, 140);
+            ctx.lineTo(210, 148);
             ctx.closePath();
             ctx.fill();
 
+            // Chi tiết cửa sổ tòa nhà
             ctx.fillStyle = '#808285';
-            for (let y = 69; y <= 80; y += 3.5) {
-                ctx.fillRect(19, y, 5, 1.8);
+            for (let y = 186; y <= 216; y += 9) {
+                ctx.fillRect(48, y, 14, 4.5);
             }
-            ctx.fillRect(28, 69, 2, 13);
-            ctx.fillRect(32, 69, 2, 13);
-            ctx.fillRect(50, 60, 24, 2);
-            ctx.fillRect(50, 65, 24, 2);
-            for (let y = 75; y <= 81; y += 3) {
-                ctx.fillRect(55, y, 10, 1.6);
-                ctx.fillRect(68, y, 10, 1.6);
-                ctx.fillRect(82, y, 16, 1.6);
+            ctx.fillRect(74, 186, 5, 34);
+            ctx.fillRect(85, 186, 5, 34);
+            ctx.fillRect(132, 158, 66, 5);
+            ctx.fillRect(132, 172, 66, 5);
+            for (let y = 198; y <= 218; y += 8) {
+                ctx.fillRect(146, y, 26, 4);
+                ctx.fillRect(180, y, 26, 4);
+                ctx.fillRect(220, y, 46, 4);
             }
 
+            // Lá cờ đỏ viền trắng tung bay
             ctx.fillStyle = '#ED1C24';
             ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 4.5;
             ctx.beginPath();
-            ctx.moveTo(35, 24);
-            ctx.quadraticCurveTo(60, 14, 90, 22);
-            ctx.lineTo(83, 52);
-            ctx.quadraticCurveTo(56, 44, 28, 54);
+            ctx.moveTo(96, 66);
+            ctx.quadraticCurveTo(162, 42, 240, 62);
+            ctx.lineTo(222, 136);
+            ctx.quadraticCurveTo(152, 114, 76, 142);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
+            // Ngôi sao vàng 5 cánh trên lá cờ
             ctx.fillStyle = '#FFF200';
-            const sx = 59, sy = 34, spikes = 5, outerR = 10, innerR = 4.2;
+            const sx = 158, sy = 92, spikes = 5, outerR = 26, innerR = 11;
             let rot = Math.PI / 2 * 3;
             ctx.beginPath();
             ctx.moveTo(sx, sy - outerR);
@@ -193,17 +225,47 @@
             ctx.closePath();
             ctx.fill();
 
+            // Vòng chữ cong phía trên (không lược bớt chữ)
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = '900 21px sans-serif';
+            ctx.font = '800 13.5px sans-serif';
+            drawArcText(
+                ctx,
+                'HỌC VIỆN CÁN BỘ THÀNH PHỐ HỒ CHÍ MINH',
+                cx,
+                cy,
+                r - 17,
+                Math.PI * 1.06,
+                Math.PI * 1.94,
+                false
+            );
+
+            // Chữ HCA lớn ở giữa đáy xanh
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 54px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('HCA', 60, 105);
+            ctx.fillText('HCA', cx, 276);
+
+            // Vòng chữ cong phía dưới (không lược bớt chữ)
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '800 11.5px sans-serif';
+            drawArcText(
+                ctx,
+                'HOCHIMINHCITY CADRE ACADEMY',
+                cx,
+                cy,
+                r - 14,
+                Math.PI * 0.78,
+                Math.PI * 0.22,
+                true
+            );
 
             ctx.restore();
 
+            // Viền ngoài cùng
             ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 2;
+            ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3;
             ctx.stroke();
         }
 
@@ -471,11 +533,8 @@
 
             if (!QLDT_NOTICES || QLDT_NOTICES.length === 0) {
                 body.innerHTML = `
-                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-center space-y-2">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-center">
                         <div class="text-slate-600 dark:text-slate-300 font-semibold">Chưa có thông báo mới từ Phòng QLĐT trong lần đồng bộ gần nhất.</div>
-                        <a href="https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-xl bg-amber-500 text-white font-bold text-xs">
-                            Mở trang thông báo ESSOFT
-                        </a>
                     </div>
                 `;
             } else {
@@ -488,7 +547,6 @@
                             ${item.date ? `<span class="text-[11px] text-slate-400 font-medium">${item.date}</span>` : ""}
                         </div>
                         <div class="text-slate-800 dark:text-slate-100 font-semibold leading-snug">${item.title}</div>
-                        ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-emerald-600 dark:text-emerald-400 font-bold underline">Xem trên cổng ESSOFT →</a>` : ""}
                     </div>
                 `).join("");
             }
