@@ -15,9 +15,19 @@ def extract_date_iso(text):
         return datetime.strptime(m.group(1), "%d/%m/%Y").strftime("%Y-%m-%d"), m.group(1)
     return None, None
 
+def extract_date_ranges(text):
+    ranges = []
+    for m in re.finditer(r"(\d{2}/\d{2}/\d{4})\s*[-–]\s*(\d{2}/\d{2}/\d{4})", text or ""):
+        s_iso = datetime.strptime(m.group(1), "%d/%m/%Y").strftime("%Y-%m-%d")
+        e_iso = datetime.strptime(m.group(2), "%d/%m/%Y").strftime("%Y-%m-%d")
+        ranges.append((s_iso, e_iso))
+    return ranges
+
 def extract_periods(text):
-    m = re.search(r"Tiết:\s*([0-9\s\-]+)", text or "", re.I)
-    return m.group(1).strip() if m else "1 - 5"
+    m = re.search(r"(?:Tiết:\s*)?(\d+\s*[-–]\s*\d+)", text or "", re.I)
+    if m:
+        return re.sub(r"\s*[-–]\s*", " - ", m.group(1).strip())
+    return "1 - 5"
 
 def clean_lecturer(text):
     return re.sub(r"\s*\([^)]*\)", "", text or "").strip()
@@ -56,6 +66,103 @@ def try_login_or_select_role(page):
         break
     return False
 
+def reset_all_filters(page):
+    changed = False
+    selects = page.locator("select").all()
+    for sel in selects:
+        try:
+            options = sel.locator("option").all()
+            for opt in options:
+                txt = (opt.inner_text() or "").strip()
+                if re.search(r"chọn học kỳ|chọn năm học", txt, re.I):
+                    val = opt.get_attribute("value")
+                    if val is not None:
+                        sel.select_option(value=val)
+                    else:
+                        sel.select_option(label=txt)
+                    sel.dispatch_event("change")
+                    changed = True
+                    page.wait_for_timeout(800)
+                    break
+        except Exception:
+            continue
+    if changed:
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(2000)
+    return changed
+
+def scrape_base_schedule(page):
+    schedule_items = []
+    seen = set()
+    try:
+        tables = page.locator("table").all()
+        for tbl in tables:
+            headers = [h.inner_text().strip().lower() for h in tbl.locator("thead th, tr:first-child th").all()]
+            header_str = " ".join(headers)
+            if "tên học phần" not in header_str and "thời gian" not in header_str:
+                continue
+
+            rows = tbl.locator("tbody tr").all()
+            if not rows:
+                rows = tbl.locator("tr").all()[1:]
+
+            last_subject = ""
+            last_code = ""
+            last_lecturer = ""
+
+            for row in rows:
+                cols = [" ".join((c.inner_text() or "").split()) for c in row.locator("td").all()]
+                if len(cols) < 9:
+                    continue
+
+                # Cấu trúc cột: 0:STT, 1:Tên học phần, 2:Số TC, 3:Tên lớp TC, 4:Đường dẫn, 5:Mô tả, 6:Thời gian, 7:Thứ, 8:Tiết, 9:Phòng, 10:Giáo viên
+                subject = cols[1] or last_subject
+                code = cols[3] or last_code
+                time_text = cols[6] if len(cols) > 6 else ""
+                day_text = cols[7] if len(cols) > 7 else ""
+                period_text = cols[8] if len(cols) > 8 else "1 - 5"
+                room = cols[9] if len(cols) > 9 else ""
+                lecturer = clean_lecturer(cols[10]) if len(cols) > 10 else last_lecturer
+
+                if cols[1]:
+                    last_subject = cols[1]
+                if cols[3]:
+                    last_code = cols[3]
+                if len(cols) > 10 and cols[10]:
+                    last_lecturer = clean_lecturer(cols[10])
+
+                day_match = re.search(r"\b([2-8])\b", day_text)
+                if not day_match or not subject:
+                    continue
+                vn_day = int(day_match.group(1))
+                periods = extract_periods(period_text)
+                ranges = extract_date_ranges(time_text)
+
+                if not ranges:
+                    s_iso, _ = extract_date_iso(time_text)
+                    if s_iso:
+                        ranges = [(s_iso, s_iso)]
+
+                for start_iso, end_iso in ranges:
+                    key = f"{code}|{subject}|{start_iso}|{end_iso}|{vn_day}|{periods}|{room}"
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    schedule_items.append({
+                        "subject": subject,
+                        "code": code,
+                        "start": start_iso,
+                        "end": end_iso,
+                        "day": vn_day,
+                        "periods": periods,
+                        "room": room,
+                        "lecturer": lecturer
+                    })
+    except Exception as e:
+        print("  [Lưu ý] Lỗi khi quét lịch học gốc:", e)
+
+    return schedule_items
+
 def scrape_qldt_notices(page):
     qldt_items = []
     try:
@@ -64,7 +171,6 @@ def scrape_qldt_notices(page):
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(2500)
 
-        # Lấy toàn bộ khối thẻ thông báo chứa nội dung từ Phòng QLĐT / CTSV / Đào tạo
         cards = page.locator("div, li, a").filter(
             has_text=re.compile(r"Phòng QLĐT|Phòng CTSV|QLĐT|thông báo", re.I)
         ).all()
@@ -83,13 +189,10 @@ def scrape_qldt_notices(page):
             if not re.search(r"Phòng QLĐT|QLĐT|thông báo lịch|học phần|lịch thi|học phí", raw, re.I):
                 continue
 
-            # Làm sạch chữ "Đã xem" / "Chưa xem" ở cuối nếu dính vào
             cleaned = re.sub(r"\s*(Đã xem|Chưa xem)\s*$", "", raw).strip()
             norm_key = re.sub(r"\W+", "", cleaned.lower())[:100]
             if not norm_key or norm_key in seen_texts:
                 continue
-
-            # Tránh lấy thẻ cha bọc nhiều thông báo
             if cleaned.count("Phòng ") > 1:
                 continue
 
@@ -106,7 +209,6 @@ def scrape_qldt_notices(page):
                 "url": ALERTS_URL
             })
 
-        # Ưu tiên thông báo của Phòng QLĐT lên đầu nếu có nhiều nguồn
         qldt_items.sort(key=lambda x: (0 if "QLĐT" in x["dept"].upper() else 1))
     except Exception as e:
         print("  [Lưu ý] Lỗi khi quét CanhBao/Index:", e)
@@ -121,6 +223,7 @@ def run():
     now = datetime.now(vn_tz)
     notices = []
     qldt_notices = []
+    base_schedule = []
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -140,6 +243,12 @@ def run():
             page.wait_for_timeout(2000)
 
         print("3. URL hiện tại:", page.url)
+
+        # Chọn --- Chọn học kỳ --- và --- Chọn năm học --- để lấy đầy đủ lịch học
+        print("  => Đang đặt bộ lọc Học kỳ & Năm học về mặc định chọn tất cả...")
+        reset_all_filters(page)
+        base_schedule = scrape_base_schedule(page)
+        print(f"  => Tìm thấy {len(base_schedule)} dòng lịch học gốc.")
 
         # Bấm vào tab THÔNG BÁO LỊCH HỌC NGHỈ / BÙ / DẠY THAY
         candidates = page.locator("a, li, button, span").filter(
@@ -245,7 +354,6 @@ def run():
                         "lecturer": sub_lecturer
                     })
 
-        # Quét thông báo từ CanhBao/Index
         qldt_notices = scrape_qldt_notices(page)
         print(f"6. Tìm thấy {len(qldt_notices)} thông báo QLĐT.")
 
@@ -254,12 +362,13 @@ def run():
     output = {
         "updated_at": now.strftime("%H:%M ngày %d/%m/%Y"),
         "notices": notices,
-        "qldt_notices": qldt_notices
+        "qldt_notices": qldt_notices,
+        "base_schedule": base_schedule
     }
 
     with open("updates.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"Hoàn tất! Đã lưu {len(notices)} thông báo lịch và {len(qldt_notices)} thông báo QLĐT vào updates.json.")
+    print(f"Hoàn tất! Đã lưu {len(base_schedule)} dòng lịch gốc, {len(notices)} thông báo lịch và {len(qldt_notices)} thông báo QLĐT.")
 
 if __name__ == "__main__":
     run()
