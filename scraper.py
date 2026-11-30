@@ -115,7 +115,6 @@ def scrape_base_schedule(page):
                 if len(cols) < 9:
                     continue
 
-                # Cấu trúc cột: 0:STT, 1:Tên học phần, 2:Số TC, 3:Tên lớp TC, 4:Đường dẫn, 5:Mô tả, 6:Thời gian, 7:Thứ, 8:Tiết, 9:Phòng, 10:Giáo viên
                 subject = cols[1] or last_subject
                 code = cols[3] or last_code
                 time_text = cols[6] if len(cols) > 6 else ""
@@ -244,13 +243,11 @@ def run():
 
         print("3. URL hiện tại:", page.url)
 
-        # Chọn --- Chọn học kỳ --- và --- Chọn năm học --- để lấy đầy đủ lịch học
         print("  => Đang đặt bộ lọc Học kỳ & Năm học về mặc định chọn tất cả...")
         reset_all_filters(page)
         base_schedule = scrape_base_schedule(page)
         print(f"  => Tìm thấy {len(base_schedule)} dòng lịch học gốc.")
 
-        # Bấm vào tab THÔNG BÁO LỊCH HỌC NGHỈ / BÙ / DẠY THAY
         candidates = page.locator("a, li, button, span").filter(
             has_text=re.compile(r"THÔNG BÁO LỊCH HỌC NGHỈ", re.I)
         )
