@@ -3,13 +3,13 @@ name: Auto Sync ESSOFT
 on:
   schedule:
     # Tự động chạy 7 lần/ngày theo giờ Việt Nam (UTC+7):
-    - cron: '0 23 * * *' # 06:00 sáng
-    - cron: '30 2 * * *' # 09:30 sáng
-    - cron: '0 5 * * *'  # 12:00 trưa
-    - cron: '0 8 * * *'  # 15:00 chiều
-    - cron: '0 11 * * *' # 18:00 tối
-    - cron: '0 14 * * *' # 21:00 tối
-    - cron: '0 17 * * *' # 00:00 nửa đêm
+    - cron: '45 22 * * *' # 05:45 sáng
+    - cron: '30 2 * * *'  # 09:30 sáng
+    - cron: '0 5 * * *'   # 12:00 trưa
+    - cron: '0 8 * * *'   # 15:00 chiều
+    - cron: '0 11 * * *'  # 18:00 tối
+    - cron: '0 14 * * *'  # 21:00 tối
+    - cron: '0 17 * * *'  # 00:00 nửa đêm
   workflow_dispatch:
 
 permissions:
