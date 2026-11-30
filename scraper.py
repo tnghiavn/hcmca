@@ -112,23 +112,44 @@ def scrape_base_schedule(page):
 
             for row in rows:
                 cols = [" ".join((c.inner_text() or "").split()) for c in row.locator("td").all()]
-                if len(cols) < 9:
+                if len(cols) < 4:
                     continue
 
-                subject = cols[1] or last_subject
-                code = cols[3] or last_code
-                time_text = cols[6] if len(cols) > 6 else ""
-                day_text = cols[7] if len(cols) > 7 else ""
-                period_text = cols[8] if len(cols) > 8 else "1 - 5"
-                room = cols[9] if len(cols) > 9 else ""
-                lecturer = clean_lecturer(cols[10]) if len(cols) > 10 else last_lecturer
+                # Nhận diện linh hoạt theo số cột của dòng (dòng đầy đủ ~11 cột, dòng gộp/tiếp theo ít cột hơn)
+                if len(cols) >= 10:
+                    raw_subject = cols[1]
+                    raw_code = cols[3]
+                    time_text = cols[6]
+                    day_text = cols[7]
+                    period_text = cols[8]
+                    room = cols[9]
+                    raw_lecturer = cols[10] if len(cols) > 10 else ""
+                else:
+                    # Tìm ô chứa khoảng ngày dd/mm/yyyy-dd/mm/yyyy
+                    time_idx = next((i for i, c in enumerate(cols) if re.search(r"\d{2}/\d{2}/\d{4}\s*[-–]\s*\d{2}/\d{2}/\d{4}", c)), -1)
+                    if time_idx == -1:
+                        time_idx = next((i for i, c in enumerate(cols) if re.search(r"\d{2}/\d{2}/\d{4}", c)), -1)
+                    if time_idx == -1:
+                        continue
 
-                if cols[1]:
-                    last_subject = cols[1]
-                if cols[3]:
-                    last_code = cols[3]
-                if len(cols) > 10 and cols[10]:
-                    last_lecturer = clean_lecturer(cols[10])
+                    raw_subject = cols[1] if time_idx > 1 and not re.match(r"^\d+$", cols[1]) else ""
+                    raw_code = cols[3] if time_idx > 3 and re.match(r"^[\w-]+$", cols[3]) else ""
+                    time_text = cols[time_idx]
+                    day_text = cols[time_idx + 1] if len(cols) > time_idx + 1 else ""
+                    period_text = cols[time_idx + 2] if len(cols) > time_idx + 2 else "1 - 5"
+                    room = cols[time_idx + 3] if len(cols) > time_idx + 3 else ""
+                    raw_lecturer = cols[time_idx + 4] if len(cols) > time_idx + 4 else ""
+
+                subject = raw_subject or last_subject
+                code = raw_code or last_code
+                lecturer = clean_lecturer(raw_lecturer) if raw_lecturer else last_lecturer
+
+                if raw_subject:
+                    last_subject = raw_subject
+                if raw_code:
+                    last_code = raw_code
+                if raw_lecturer:
+                    last_lecturer = clean_lecturer(raw_lecturer)
 
                 day_match = re.search(r"\b([2-8])\b", day_text)
                 if not day_match or not subject:
