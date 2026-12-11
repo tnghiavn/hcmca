@@ -1,5 +1,5 @@
 {
-  "updated_at": "11:47 ngày 11/12/2026",
+  "updated_at": "16:52 ngày 11/12/2026",
   "notices": [
     {
       "type": "cancel",
@@ -68,6 +68,30 @@
       "orig_date": "2026-11-27",
       "orig_date_vn": "27/11/2026",
       "date": "2026-11-27",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000436",
+      "subject": "Xử lý tình huống chính trị",
+      "orig_date": "2026-12-16",
+      "orig_date_vn": "16/12/2026",
+      "date": "2026-12-16",
+      "periods": "1 - 5",
+      "room": "",
+      "reason": "",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "cancel",
+      "code": "0126000436",
+      "subject": "Xử lý tình huống chính trị",
+      "orig_date": "2026-12-18",
+      "orig_date_vn": "18/12/2026",
+      "date": "2026-12-18",
       "periods": "1 - 5",
       "room": "",
       "reason": "",
@@ -174,6 +198,18 @@
     {
       "title": "Phòng QLĐT thông báo lịch như sau: Thứ 6; Ngày 27/11/2026; Tiết: 1 - 5, học phần Xử lý tình huống chính trị cho lớp0126000436, giảng viên: , phòng cấp: . Trân trọng.",
       "date": "27/11/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch như sau: Thứ 6; Ngày 18/12/2026; Tiết: 1 - 5, học phần Xử lý tình huống chính trị cho lớp0126000436, giảng viên: , phòng cấp: . Trân trọng. (Nhấn để đánh dấu đã xem)",
+      "date": "18/12/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
+      "title": "Phòng QLĐT thông báo lịch như sau: Thứ 4; Ngày 16/12/2026; Tiết: 1 - 5, học phần Xử lý tình huống chính trị cho lớp0126000436, giảng viên: , phòng cấp: . Trân trọng. (Nhấn để đánh dấu đã xem)",
+      "date": "16/12/2026",
       "dept": "Phòng QLĐT",
       "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
     },
