@@ -8,6 +8,7 @@ MSSV = os.environ.get("MSSV")
 PASSWORD = os.environ.get("PASSWORD")
 SCHEDULE_URL = "https://sinhvien-hcmca.digitaledu.vn/TraCuuLichHoc/Index"
 ALERTS_URL = "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+EXAMS_URL = "https://sinhvien-hcmca.digitaledu.vn/TraCuuLichThi/Index"
 
 
 def extract_date_iso(text):
@@ -48,7 +49,7 @@ def try_login_or_select_role(page):
         url = page.url
         print(f"  [Bước {step+1}] URL: {url}")
 
-        if "DangNhap" not in url and ("/SinhVien" in url or "TraCuuLichHoc" in url or "CanhBao" in url):
+        if "DangNhap" not in url and ("/SinhVien" in url or "TraCuuLichHoc" in url or "CanhBao" in url or "TraCuuLichThi" in url):
             print("  => Đăng nhập thành công!")
             return True
 
@@ -81,29 +82,35 @@ def try_login_or_select_role(page):
     return False
 
 
-def reset_all_filters(page):
+def reset_all_filters(page, include_year=False):
     changed = False
     selects = page.locator("select").all()
     for sel in selects:
         try:
             options = sel.locator("option").all()
             for opt in options:
-                txt = (opt.inner_text() or "").strip()
-                if re.search(r"chọn học kỳ|chọn năm học", txt, re.I):
-                    val = opt.get_attribute("value")
-                    if val is not None:
-                        sel.select_option(value=val)
-                    else:
-                        sel.select_option(label=txt)
-                    sel.dispatch_event("change")
-                    changed = True
-                    page.wait_for_timeout(800)
+                txt = " ".join((opt.inner_text() or "").split())
+                val = (opt.get_attribute("value") or "").strip()
+                match_semester = re.search(r"chọn học kỳ", txt, re.I)
+                match_year = include_year and re.search(r"chọn năm học", txt, re.I)
+                match_empty_placeholder = include_year and (val == "" and re.search(r"học kỳ|năm học|tất cả|--", txt, re.I))
+
+                if match_semester or match_year or match_empty_placeholder:
+                    current_val = (sel.input_value() or "").strip()
+                    if current_val != val:
+                        if opt.get_attribute("value") is not None:
+                            sel.select_option(value=opt.get_attribute("value"))
+                        else:
+                            sel.select_option(label=txt)
+                        sel.dispatch_event("change")
+                        changed = True
+                        page.wait_for_timeout(900)
                     break
         except Exception:
             continue
     if changed:
         page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(2200)
     return changed
 
 
@@ -207,6 +214,79 @@ def scrape_base_schedule(page):
     return schedule_items
 
 
+def scrape_exams(page):
+    exam_items = []
+    seen = set()
+    try:
+        print("  => Đang mở trang lịch thi TraCuuLichThi/Index...")
+        page.goto(EXAMS_URL, timeout=60000)
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(2000)
+
+        reset_all_filters(page, include_year=True)
+
+        tables = page.locator("table").all()
+        for tbl in tables:
+            headers = [" ".join((h.inner_text() or "").split()).lower() for h in tbl.locator("thead th, tr:first-child th").all()]
+            header_str = " ".join(headers)
+            if "ngày thi" not in header_str and "phòng thi" not in header_str and "ca thi" not in header_str:
+                continue
+
+            rows = tbl.locator("tbody tr").all()
+            if not rows:
+                rows = tbl.locator("tr").all()[1:]
+
+            for row in rows:
+                cols = [" ".join((c.inner_text() or "").split()) for c in row.locator("td").all()]
+                if len(cols) < 5:
+                    continue
+
+                date_idx = next((i for i, c in enumerate(cols) if re.search(r"\d{2}/\d{2}/\d{4}", c)), -1)
+                if date_idx == -1:
+                    continue
+
+                exam_iso, exam_vn = extract_date_iso(cols[date_idx])
+                if not exam_iso:
+                    continue
+
+                code = cols[1] if date_idx >= 3 else ""
+                subject = cols[date_idx - 1] if date_idx >= 1 else ""
+                session = cols[date_idx + 1] if len(cols) > date_idx + 1 else ""
+                time_str = cols[date_idx + 2] if len(cols) > date_idx + 2 else ""
+                attempt = cols[date_idx + 3] if len(cols) > date_idx + 3 else ""
+                batch = cols[date_idx + 4] if len(cols) > date_idx + 4 else ""
+                seat = cols[date_idx + 5] if len(cols) > date_idx + 5 else ""
+                room = cols[date_idx + 6] if len(cols) > date_idx + 6 else ""
+                exam_type = cols[date_idx + 7] if len(cols) > date_idx + 7 else ""
+                note = cols[date_idx + 8] if len(cols) > date_idx + 8 else ""
+
+                key = f"{code}|{subject}|{exam_iso}|{session}|{time_str}|{room}|{attempt}|{batch}"
+                if key in seen:
+                    continue
+                seen.add(key)
+
+                exam_items.append({
+                    "code": code,
+                    "subject": subject,
+                    "date": exam_iso,
+                    "date_vn": exam_vn,
+                    "session": session,
+                    "time": time_str,
+                    "attempt": attempt,
+                    "batch": batch,
+                    "seat": seat,
+                    "room": room,
+                    "type": exam_type,
+                    "note": note,
+                })
+
+        exam_items.sort(key=lambda x: (x["date"], x["time"], x["subject"]))
+    except Exception as e:
+        print("  [Lưu ý] Lỗi khi quét TraCuuLichThi/Index:", e)
+
+    return exam_items
+
+
 def scrape_qldt_notices(page):
     qldt_items = []
     try:
@@ -269,6 +349,7 @@ def run():
     notices = []
     qldt_notices = []
     base_schedule = []
+    exams = []
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -290,7 +371,7 @@ def run():
         print("3. URL hiện tại:", page.url)
 
         print("  => Đang đặt bộ lọc Học kỳ & Năm học về mặc định chọn tất cả...")
-        reset_all_filters(page)
+        reset_all_filters(page, include_year=False)
         base_schedule = scrape_base_schedule(page)
         print(f"  => Tìm thấy {len(base_schedule)} dòng lịch học gốc.")
 
@@ -397,8 +478,11 @@ def run():
                         "lecturer": sub_lecturer,
                     })
 
+        exams = scrape_exams(page)
+        print(f"6. Tìm thấy {len(exams)} dòng lịch thi.")
+
         qldt_notices = scrape_qldt_notices(page)
-        print(f"6. Tìm thấy {len(qldt_notices)} thông báo QLĐT.")
+        print(f"7. Tìm thấy {len(qldt_notices)} thông báo QLĐT.")
 
         browser.close()
 
@@ -407,11 +491,12 @@ def run():
         "notices": notices,
         "qldt_notices": qldt_notices,
         "base_schedule": base_schedule,
+        "exams": exams,
     }
 
     with open("updates.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"Hoàn tất! Đã lưu {len(base_schedule)} dòng lịch gốc, {len(notices)} thông báo lịch và {len(qldt_notices)} thông báo QLĐT.")
+    print(f"Hoàn tất! Đã lưu {len(base_schedule)} dòng lịch gốc, {len(notices)} thông báo lịch, {len(exams)} lịch thi và {len(qldt_notices)} thông báo QLĐT.")
 
 
 if __name__ == "__main__":
