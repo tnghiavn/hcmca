@@ -60,6 +60,56 @@
             border-color: #fbcfe8;
         }
 
+        /* Chế độ Doraemon (xanh dương mèo máy + đỏ chuông vòng cổ) */
+        html.doraemon-theme body {
+            background-color: #eaf4ff;
+            color: #0c2d57;
+        }
+
+        html.doraemon-theme .app-card {
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(6px);
+            border-color: #bae6fd;
+        }
+
+        html.doraemon-theme .app-soft-btn {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+            color: #0369a1;
+        }
+        html.doraemon-theme .app-soft-btn:hover {
+            background-color: #bae6fd;
+        }
+
+        html.doraemon-theme .app-accent-btn {
+            background-color: #ef4444;
+            box-shadow: 0 4px 12px -2px rgba(239, 68, 68, 0.32);
+        }
+        html.doraemon-theme .app-accent-btn:hover {
+            background-color: #dc2626;
+        }
+
+        html.doraemon-theme .app-week-pill {
+            background-color: rgba(2, 132, 199, 0.12);
+            border-color: rgba(2, 132, 199, 0.35);
+            color: #0369a1;
+        }
+
+        html.doraemon-theme .app-selected-day {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px -2px rgba(239, 68, 68, 0.35);
+        }
+
+        html.doraemon-theme .app-chip {
+            background-color: #e0f2fe;
+            color: #075985;
+        }
+
+        html.doraemon-theme .app-divider {
+            border-color: #bae6fd;
+        }
+
         /* Thẻ lịch thi tô đỏ nổi bật trên mọi theme */
         .exam-card {
             background-color: #fff1f2 !important;
@@ -71,14 +121,67 @@
             border-color: rgba(244, 63, 94, 0.55) !important;
             border-left-color: #fb7185 !important;
         }
+
+        /* Trang trí nhiều hình Doraemon gốc bay vòng vòng bên ngoài */
+        #doraemon-deco {
+            display: none;
+        }
+        html.doraemon-theme #doraemon-deco {
+            display: block;
+        }
+
+        @keyframes doraFloat {
+            0%, 100% { transform: translateY(0px) rotate(-5deg); }
+            50% { transform: translateY(-13px) rotate(5deg); }
+        }
+        @keyframes doraOrbit {
+            0% { transform: rotate(0deg) translateX(11px) rotate(0deg); }
+            50% { transform: rotate(180deg) translateX(11px) rotate(-180deg); }
+            100% { transform: rotate(360deg) translateX(11px) rotate(-360deg); }
+        }
+        .dora-float {
+            animation: doraFloat 5.2s ease-in-out infinite;
+        }
+        .dora-orbit {
+            animation: doraOrbit 8.5s linear infinite;
+        }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen p-4 font-sans select-none transition-colors duration-200 relative overflow-x-hidden">
 
+    <!-- Template hình Doraemon gốc chuẩn nét -->
+    <svg id="doraemon-classic-svg-template" class="hidden" viewBox="0 0 100 104" aria-hidden="true">
+        <circle cx="50" cy="48" r="41" fill="#0096e6" stroke="#0c2d57" stroke-width="3"/>
+        <ellipse cx="50" cy="54" rx="33.5" ry="30.5" fill="#ffffff" stroke="#0c2d57" stroke-width="2.5"/>
+        <ellipse cx="41" cy="31" rx="8.5" ry="10.5" fill="#ffffff" stroke="#0c2d57" stroke-width="2.5"/>
+        <ellipse cx="59" cy="31" rx="8.5" ry="10.5" fill="#ffffff" stroke="#0c2d57" stroke-width="2.5"/>
+        <circle cx="44" cy="32" r="2.8" fill="#0c2d57"/>
+        <circle cx="56" cy="32" r="2.8" fill="#0c2d57"/>
+        <circle cx="43.1" cy="31" r="1" fill="#ffffff"/>
+        <circle cx="55.1" cy="31" r="1" fill="#ffffff"/>
+        <circle cx="50" cy="41" r="5.5" fill="#ef4444" stroke="#0c2d57" stroke-width="2.2"/>
+        <circle cx="48.2" cy="39.3" r="1.7" fill="#ffffff"/>
+        <line x1="50" y1="46.5" x2="50" y2="65" stroke="#0c2d57" stroke-width="2.5"/>
+        <path d="M 29 58 Q 50 75 71 58" fill="none" stroke="#0c2d57" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="21" y1="46" x2="37" y2="49" stroke="#0c2d57" stroke-width="2"/>
+        <line x1="19" y1="53" x2="36" y2="53" stroke="#0c2d57" stroke-width="2"/>
+        <line x1="22" y1="60" x2="37" y2="57" stroke="#0c2d57" stroke-width="2"/>
+        <line x1="79" y1="46" x2="63" y2="49" stroke="#0c2d57" stroke-width="2"/>
+        <line x1="81" y1="53" x2="64" y2="53" stroke="#0c2d57" stroke-width="2"/>
+        <line x1="78" y1="60" x2="63" y2="57" stroke="#0c2d57" stroke-width="2"/>
+        <rect x="23" y="79" width="54" height="7.5" rx="3.75" fill="#ef4444" stroke="#0c2d57" stroke-width="2.2"/>
+        <circle cx="50" cy="88.5" r="6.5" fill="#facc15" stroke="#0c2d57" stroke-width="2.2"/>
+        <circle cx="50" cy="90.5" r="2" fill="#0c2d57"/>
+        <line x1="50" y1="92.5" x2="50" y2="95" stroke="#0c2d57" stroke-width="2"/>
+    </svg>
+
+    <!-- Lớp 12 hình Doraemon gốc bay vòng vòng bên ngoài -->
+    <div id="doraemon-deco" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
+
     <div class="max-w-md mx-auto relative z-10">
         <!-- Header chính -->
         <div class="app-card bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 mb-4 shadow-sm">
-            <!-- Hàng 1: Logo HCA + Tên trường + Nút Sáng/Tối/Blossom + Hôm nay -->
+            <!-- Hàng 1: Logo HCA + Tên trường + Nút Sáng/Tối/Blossom/Doraemon + Hôm nay -->
             <div class="flex justify-between items-center gap-2 mb-3.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-11 h-11 rounded-full shrink-0 overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center">
@@ -95,7 +198,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="cycleTheme()" id="theme-btn" title="Đổi giao diện (Sáng / Tối / Blossom)" class="app-soft-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 active:scale-95 transition">
+                    <button onclick="cycleTheme()" id="theme-btn" title="Đổi giao diện (Sáng / Tối / Blossom / Doraemon)" class="app-soft-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 active:scale-95 transition">
                         <span id="theme-icon">🌙</span>
                     </button>
                     <button onclick="resetToday()" class="app-accent-btn px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-500/20 active:scale-95 transition">
@@ -119,4 +222,856 @@
                     ❮
                 </button>
 
-                <label class="relative flex-1 py-1.5 px-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/40 flex flex-col items-center justify-center cursor-
+                <label class="relative flex-1 py-1.5 px-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/40 flex flex-col items-center justify-center cursor-pointer transition">
+                    <span id="current-day-name" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="current-date" class="text-xl font-black text-slate-900 dark:text-white tracking-wide"></span>
+                        <span class="text-sm">📅</span>
+                    </div>
+                    <input type="date" id="date-picker" onchange="jumpToDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                </label>
+
+                <button onclick="changeDay(1)" title="Ngày sau" class="app-soft-btn w-10 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                    ❯
+                </button>
+            </div>
+
+            <!-- Hàng 4: Dải chọn nhanh 7 ngày trong tuần (ô vuông nhỏ gọn T2 -> CN) -->
+            <div id="week-strip" class="app-divider grid grid-cols-7 gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80"></div>
+        </div>
+
+        <!-- Thanh chuyển Lịch học / Lịch thi -->
+        <div class="app-card bg-white dark:bg-[#0c1322] p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 mb-3 shadow-sm grid grid-cols-2 gap-1.5">
+            <button id="tab-study" onclick="switchView('study')" class="app-accent-btn py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-white transition flex items-center justify-center gap-1.5">
+                📚 Lịch học
+            </button>
+            <button id="tab-exam" onclick="switchView('exam')" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-1.5">
+                <span>📝 Lịch thi</span>
+                <span id="exam-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black leading-none"></span>
+            </button>
+        </div>
+
+        <!-- Danh sách thẻ môn học / lịch thi -->
+        <div id="schedule-container" class="space-y-3"></div>
+
+        <!-- Mục XEM NHANH (4 sự kiện thay đổi gần nhất + nút loa thông báo QLĐT góc phải) -->
+        <div class="app-card mt-4 bg-white dark:bg-[#0c1322] p-3.5 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+            <div class="relative flex items-center justify-center mb-2.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    XEM NHANH
+                </div>
+                <button onclick="openQldtModal()" title="Thông báo từ Phòng QLĐT" class="w-7 h-7 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center text-xs active:scale-95 transition" style="position: absolute; right: 0;">
+                    <span>🔊</span>
+                    <span id="qldt-badge" class="hidden -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black leading-none flex items-center justify-center shadow-xs" style="position: absolute;"></span>
+                </button>
+            </div>
+            <div id="quick-jump-grid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Trạng thái đồng bộ dữ liệu -->
+        <div class="mt-4 mb-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            Đồng bộ ESSOFT: <span id="sync-status" class="font-semibold text-slate-500 dark:text-slate-400">Đang kiểm tra...</span>
+        </div>
+    </div>
+
+    <!-- Modal Thông báo Phòng QLĐT -->
+    <div id="qldt-modal" onclick="if(event.target===this) closeQldtModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div class="app-card w-full max-w-md bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-xl max-h-[80vh] flex flex-col">
+            <div class="app-divider flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-sm">🔊</span>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-500">Cổng ESSOFT</div>
+                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Thông báo Phòng QLĐT</h3>
+                    </div>
+                </div>
+                <button onclick="closeQldtModal()" class="app-soft-btn w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold text-xs flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700">
+                    ✕
+                </button>
+            </div>
+            <div id="qldt-modal-body" class="mt-3 space-y-2.5 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+    </div>
+
+    <script>
+        const SEMESTER_START = new Date("2026-08-31T00:00:00");
+        const TOTAL_WEEKS = 19;
+        const SEEN_QLDT_KEY = "hcmca_seen_qldt_ids";
+        const THEME_MODE_KEY = "hcmca_theme_mode";
+        const THEME_MODES = ["light", "dark", "blossom", "doraemon"];
+
+        const BASE_SCHEDULE = [];
+        let LIVE_NOTICES = [];
+        let QLDT_NOTICES = [];
+        let EXAMS = [];
+        let currentView = "study";
+
+        let selectedDate = new Date();
+        let currentThemeMode = "light";
+        const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+        const shortDays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+        function initDoraemonDeco() {
+            const container = document.getElementById("doraemon-deco");
+            const template = document.getElementById("doraemon-classic-svg-template");
+            if (!container || !template) return;
+
+            const placements = [
+                { top: "4%",  left: "3%",  size: 58, anim: "dora-orbit", delay: "0s",    opacity: "0.88" },
+                { top: "18%", left: "10%", size: 44, anim: "dora-float", delay: "-1.2s", opacity: "0.78" },
+                { top: "36%", left: "2%",  size: 52, anim: "dora-orbit", delay: "-2.6s", opacity: "0.84" },
+                { top: "56%", left: "9%",  size: 46, anim: "dora-float", delay: "-3.8s", opacity: "0.76" },
+                { top: "74%", left: "3%",  size: 56, anim: "dora-orbit", delay: "-5.1s", opacity: "0.86" },
+                { top: "89%", left: "12%", size: 42, anim: "dora-float", delay: "-1.9s", opacity: "0.75" },
+
+                { top: "6%",  right: "3%",  size: 56, anim: "dora-float", delay: "-0.8s", opacity: "0.88" },
+                { top: "22%", right: "10%", size: 44, anim: "dora-orbit", delay: "-2.1s", opacity: "0.78" },
+                { top: "40%", right: "2%",  size: 54, anim: "dora-float", delay: "-3.4s", opacity: "0.85" },
+                { top: "58%", right: "9%",  size: 46, anim: "dora-orbit", delay: "-4.7s", opacity: "0.76" },
+                { top: "76%", right: "3%",  size: 58, anim: "dora-float", delay: "-5.9s", opacity: "0.86" },
+                { top: "90%", right: "12%", size: 42, anim: "dora-orbit", delay: "-1.5s", opacity: "0.75" }
+            ];
+
+            container.innerHTML = placements.map(p => {
+                const posStyle = p.left
+                    ? `top: ${p.top}; left: ${p.left};`
+                    : `top: ${p.top}; right: ${p.right};`;
+                return `
+                    <div class="${p.anim} fixed" style="${posStyle} animation-delay: ${p.delay}; opacity: ${p.opacity};">
+                        <svg width="${p.size}" height="${Math.round(p.size * 1.04)}" viewBox="0 0 100 104">
+                            ${template.innerHTML}
+                        </svg>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function getQldtNoticeId(item) {
+            return `${item.dept || ""}||${item.date || ""}||${item.title || ""}`.trim();
+        }
+
+        function parseVnDateSortKey(dateStr) {
+            if (!dateStr || typeof dateStr !== "string") return "";
+            const m = dateStr.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+            const iso = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+            return "";
+        }
+
+        function getSortedQldtNotices() {
+            return [...(QLDT_NOTICES || [])].sort((a, b) => {
+                const ka = parseVnDateSortKey(a.date);
+                const kb = parseVnDateSortKey(b.date);
+                if (ka && kb) return kb.localeCompare(ka);
+                if (ka) return -1;
+                if (kb) return 1;
+                return 0;
+            });
+        }
+
+        function getSeenQldtIds() {
+            try {
+                const raw = localStorage.getItem(SEEN_QLDT_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function saveSeenQldtIds(idsSet) {
+            try {
+                localStorage.setItem(SEEN_QLDT_KEY, JSON.stringify([...idsSet]));
+            } catch (_) {}
+        }
+
+        function updateQldtBadge() {
+            const badge = document.getElementById("qldt-badge");
+            if (!badge) return;
+
+            const seenIds = getSeenQldtIds();
+            const unreadCount = (QLDT_NOTICES || []).filter(item => !seenIds.has(getQldtNoticeId(item))).length;
+
+            if (unreadCount > 0) {
+                badge.innerText = unreadCount > 9 ? "9+" : String(unreadCount);
+                badge.classList.remove("hidden");
+            } else {
+                badge.innerText = "";
+                badge.classList.add("hidden");
+            }
+        }
+
+        function updateExamBadge() {
+            const badge = document.getElementById("exam-count-badge");
+            if (!badge) return;
+            if (EXAMS.length > 0) {
+                badge.innerText = String(EXAMS.length);
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        function switchView(view) {
+            currentView = view === "exam" ? "exam" : "study";
+            const tabStudy = document.getElementById("tab-study");
+            const tabExam = document.getElementById("tab-exam");
+            const activeCls = "app-accent-btn py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-white transition flex items-center justify-center gap-1.5";
+            const idleCls = "py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-1.5";
+
+            if (currentView === "study") {
+                tabStudy.className = activeCls;
+                tabExam.className = idleCls;
+            } else {
+                tabExam.className = activeCls;
+                tabStudy.className = idleCls;
+            }
+            render();
+        }
+
+        function isBlossomEnabled() {
+            return currentThemeMode === "blossom";
+        }
+
+        function isDoraemonEnabled() {
+            return currentThemeMode === "doraemon";
+        }
+
+        function applyThemeMode(mode) {
+            currentThemeMode = THEME_MODES.includes(mode) ? mode : "light";
+            const isDark = currentThemeMode === "dark";
+            const isBlossom = currentThemeMode === "blossom";
+            const isDoraemon = currentThemeMode === "doraemon";
+
+            document.documentElement.classList.toggle("dark", isDark);
+            document.documentElement.classList.toggle("blossom-theme", isBlossom);
+            document.documentElement.classList.toggle("doraemon-theme", isDoraemon);
+
+            const iconEl = document.getElementById("theme-icon");
+            const btnEl = document.getElementById("theme-btn");
+
+            if (currentThemeMode === "light") {
+                iconEl.innerText = "🌙";
+                btnEl.title = "Đang dùng: Sáng • Bấm để đổi Tối";
+            } else if (currentThemeMode === "dark") {
+                iconEl.innerText = "☀️";
+                btnEl.title = "Đang dùng: Tối • Bấm để đổi Blossom";
+            } else if (currentThemeMode === "blossom") {
+                iconEl.innerText = "🌸";
+                btnEl.title = "Đang dùng: Blossom • Bấm để đổi Doraemon";
+            } else {
+                iconEl.innerText = "🔔";
+                btnEl.title = "Đang dùng: Doraemon • Bấm để đổi Sáng";
+            }
+        }
+
+        function initTheme() {
+            let savedMode = localStorage.getItem(THEME_MODE_KEY);
+            if (!savedMode) {
+                const legacyPink = localStorage.getItem("hcmca_pink") === "on";
+                const legacyDark = localStorage.getItem("hcmca_theme") === "dark";
+                if (legacyPink) savedMode = "blossom";
+                else if (legacyDark) savedMode = "dark";
+                else savedMode = "light";
+            }
+            applyThemeMode(savedMode);
+        }
+
+        function cycleTheme() {
+            const idx = THEME_MODES.indexOf(currentThemeMode);
+            const nextMode = THEME_MODES[(idx + 1) % THEME_MODES.length];
+            localStorage.setItem(THEME_MODE_KEY, nextMode);
+            applyThemeMode(nextMode);
+            render();
+        }
+
+        function normalizeDate(d) {
+            const copy = new Date(d);
+            copy.setHours(0, 0, 0, 0);
+            return copy;
+        }
+
+        function parseISODateLocal(isoStr) {
+            if (!isoStr || typeof isoStr !== "string") return null;
+            const parts = isoStr.split("-");
+            if (parts.length !== 3) return null;
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parseInt(parts[2], 10);
+            if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) return null;
+            return new Date(y, m, d, 0, 0, 0, 0);
+        }
+
+        function toISODate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatDDMMYYYY(d) {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function getWeekNumber(date) {
+            const diffDays = Math.floor((normalizeDate(date) - SEMESTER_START) / (1000 * 60 * 60 * 24));
+            return Math.floor(diffDays / 7) + 1;
+        }
+
+        function initWeekSelector() {
+            const selector = document.getElementById("week-selector");
+            let optionsHtml = `<option value="0" disabled>Chọn tuần...</option>`;
+            for (let w = 1; w <= TOTAL_WEEKS; w++) {
+                const startOfWeek = new Date(SEMESTER_START);
+                startOfWeek.setDate(SEMESTER_START.getDate() + (w - 1) * 7);
+                const labelDate = `${String(startOfWeek.getDate()).padStart(2, '0')}/${String(startOfWeek.getMonth() + 1).padStart(2, '0')}`;
+                optionsHtml += `<option value="${w}">Tuần ${w} (${labelDate})</option>`;
+            }
+            selector.innerHTML = optionsHtml;
+        }
+
+        function formatMakeupNote(origDateVn, rawReason) {
+            const reason = (rawReason || "").trim();
+            if (!reason) return `Bù cho ngày ${origDateVn}`;
+            if (/^(dạy|giảng)\s*bù\s*cho\s*ngày/i.test(reason)) {
+                return reason
+                    .replace(/^(dạy|giảng)\s*bù\s*cho\s*ngày(\s*nghỉ)?/i, "Bù cho ngày")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+            return `Bù cho ngày ${origDateVn} do ${reason}`;
+        }
+
+        function resolveCredits(item, fallbackCredits) {
+            const rawCredits = Number(item.credits) || Number(fallbackCredits) || 0;
+            if (rawCredits >= 1 && rawCredits <= 10) return rawCredits;
+
+            const code = (item.code || "").trim().toLowerCase();
+            const subj = (item.subject || "").trim().toLowerCase();
+            if (code === "0126000436" || subj.includes("xử lý tình huống chính trị")) {
+                return 3;
+            }
+            return 2;
+        }
+
+        function getSessionInfoForItem(item, dateStr) {
+            if (item.isCancelled) return null;
+
+            const matchKey = (code, subject) => {
+                const c1 = (code || "").trim().toLowerCase();
+                const s1 = (subject || "").trim().toLowerCase();
+                const c2 = (item.code || "").trim().toLowerCase();
+                const s2 = (item.subject || "").trim().toLowerCase();
+                return (c1 && c2 && c1 === c2) || (s1 && s2 && s1 === s2);
+            };
+
+            const sessionDates = new Set();
+            let baseCredits = 0;
+
+            BASE_SCHEDULE.forEach(b => {
+                if (!matchKey(b.code, b.subject)) return;
+                if (!baseCredits && Number(b.credits) > 0) {
+                    baseCredits = Number(b.credits);
+                }
+                const start = parseISODateLocal(b.start);
+                const end = parseISODateLocal(b.end);
+                if (!start || !end) return;
+
+                const cursor = new Date(start.getTime());
+                while (cursor <= end) {
+                    const jsDay = cursor.getDay();
+                    const vnDay = jsDay === 0 ? 8 : jsDay + 1;
+                    if (vnDay === Number(b.day)) {
+                        sessionDates.add(toISODate(cursor));
+                    }
+                    cursor.setDate(cursor.getDate() + 1);
+                }
+            });
+
+            (LIVE_NOTICES || []).forEach(n => {
+                if (n.type === "cancel" && matchKey(n.code, n.subject) && n.date) {
+                    sessionDates.delete(n.date);
+                }
+            });
+
+            (LIVE_NOTICES || []).forEach(n => {
+                if (n.type === "makeup" && matchKey(n.code, n.subject) && n.date) {
+                    sessionDates.add(n.date);
+                }
+            });
+
+            const sorted = [...sessionDates].sort();
+            const idx = sorted.indexOf(dateStr);
+            if (idx === -1) return null;
+
+            const credits = resolveCredits(item, baseCredits);
+            const totalSessions = credits * 3;
+
+            return {
+                current: idx + 1,
+                total: totalSessions
+            };
+        }
+
+        function getExamsForDate(date) {
+            const targetStr = toISODate(normalizeDate(date));
+            return (EXAMS || []).filter(e => e.date === targetStr);
+        }
+
+        function getClassesForDate(date) {
+            const target = normalizeDate(date);
+            const targetStr = toISODate(target);
+            const jsDay = target.getDay();
+            const vnDay = jsDay === 0 ? 8 : jsDay + 1;
+
+            const baseList = BASE_SCHEDULE.filter(item => {
+                if (Number(item.day) !== vnDay) return false;
+                const start = parseISODateLocal(item.start);
+                const end = parseISODateLocal(item.end);
+                if (!start || !end) return false;
+                return target >= start && target <= end;
+            });
+
+            const result = baseList.map(item => {
+                const matchedCancel = LIVE_NOTICES.find(n =>
+                    (n.type === "cancel" || n.type === "sub") &&
+                    n.date === targetStr &&
+                    ((n.code && item.code && n.code.trim() === item.code.trim()) ||
+                     (n.subject && item.subject && n.subject.trim().toLowerCase() === item.subject.trim().toLowerCase()))
+                );
+
+                if (matchedCancel) {
+                    const isSub = matchedCancel.type === "sub";
+                    const linkedMakeup = LIVE_NOTICES.find(m =>
+                        m.type === "makeup" &&
+                        m.orig_date === targetStr &&
+                        ((m.code && item.code && m.code.trim() === item.code.trim()) ||
+                         (m.subject && item.subject && m.subject.trim().toLowerCase() === item.subject.trim().toLowerCase()))
+                    );
+                    const finalReason = matchedCancel.reason || (linkedMakeup ? linkedMakeup.reason : "");
+
+                    return {
+                        ...item,
+                        lecturer: isSub && matchedCancel.lecturer ? matchedCancel.lecturer : item.lecturer,
+                        room: matchedCancel.room || item.room,
+                        isCancelled: !isSub,
+                        isSub: isSub,
+                        note: finalReason
+                    };
+                }
+                return { ...item, isCancelled: false, isMakeup: false, isSub: false };
+            });
+
+            const makeupsToday = LIVE_NOTICES.filter(n => n.type === "makeup" && n.date === targetStr);
+            makeupsToday.forEach(m => {
+                const mPeriods = m.periods || "1 - 5";
+                const mCode = (m.code || "").trim().toLowerCase();
+                const mSubj = (m.subject || "").trim().toLowerCase();
+                const makeupCard = {
+                    subject: m.subject,
+                    code: m.code,
+                    periods: mPeriods,
+                    room: m.room || "Chưa rõ phòng",
+                    lecturer: m.lecturer,
+                    isCancelled: false,
+                    isMakeup: true,
+                    isSub: false,
+                    note: formatMakeupNote(m.orig_date_vn, m.reason)
+                };
+
+                const baseIdx = result.findIndex(r =>
+                    !r.isMakeup &&
+                    (r.periods || "1 - 5") === mPeriods &&
+                    ((mCode && (r.code || "").trim().toLowerCase() === mCode) ||
+                     (r.subject || "").trim().toLowerCase() === mSubj)
+                );
+
+                if (baseIdx !== -1) {
+                    result[baseIdx] = {
+                        ...result[baseIdx],
+                        ...makeupCard,
+                        room: m.room || result[baseIdx].room,
+                        lecturer: m.lecturer || result[baseIdx].lecturer
+                    };
+                } else {
+                    const alreadyMakeup = result.some(r =>
+                        r.isMakeup &&
+                        (r.periods || "1 - 5") === mPeriods &&
+                        ((mCode && (r.code || "").trim().toLowerCase() === mCode) ||
+                         (r.subject || "").trim().toLowerCase() === mSubj)
+                    );
+                    if (!alreadyMakeup) {
+                        result.push(makeupCard);
+                    }
+                }
+            });
+
+            return result;
+        }
+
+        function renderQuickJump() {
+            const grid = document.getElementById("quick-jump-grid");
+            if (!grid) return;
+
+            const seenDates = new Set();
+            const recentFour = [];
+
+            const sortedNotices = [...(LIVE_NOTICES || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+            for (const n of sortedNotices) {
+                if (!n.date || seenDates.has(n.date)) continue;
+                seenDates.add(n.date);
+
+                const parts = n.date.split("-");
+                if (parts.length !== 3) continue;
+                const shortLabel = `${parts[2]}/${parts[1]}`;
+
+                if (n.type === "cancel") {
+                    recentFour.push({
+                        iso: n.date,
+                        text: `${shortLabel} (NGHỈ)`,
+                        cls: "bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+                    });
+                } else if (n.type === "makeup") {
+                    recentFour.push({
+                        iso: n.date,
+                        text: `${shortLabel} (HỌC BÙ)`,
+                        cls: "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
+                    });
+                } else if (n.type === "sub") {
+                    recentFour.push({
+                        iso: n.date,
+                        text: `${shortLabel} (DẠY THAY)`,
+                        cls: "bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                    });
+                }
+
+                if (recentFour.length >= 4) break;
+            }
+
+            grid.innerHTML = recentFour.slice(0, 4).map(b => `
+                <button onclick="jumpToDate('${b.iso}')" class="py-2 px-3 rounded-xl text-xs font-bold active:scale-95 transition ${b.cls}">
+                    ${b.text}
+                </button>
+            `).join("");
+        }
+
+        function openQldtModal() {
+            const modal = document.getElementById("qldt-modal");
+            const body = document.getElementById("qldt-modal-body");
+            const sortedQldt = getSortedQldtNotices();
+
+            if (!sortedQldt || sortedQldt.length === 0) {
+                body.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-center">
+                        <div class="text-slate-600 dark:text-slate-300 font-semibold">Chưa có thông báo mới từ Phòng QLĐT trong lần đồng bộ gần nhất.</div>
+                    </div>
+                `;
+            } else {
+                body.innerHTML = sortedQldt.map(item => `
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[10px]">
+                                ${item.dept || "Phòng QLĐT"}
+                            </span>
+                            ${item.date ? `<span class="text-[11px] text-slate-400 font-medium">${item.date}</span>` : ""}
+                        </div>
+                        <div class="text-slate-800 dark:text-slate-100 font-semibold leading-snug">${item.title}</div>
+                    </div>
+                `).join("");
+            }
+
+            const seenIds = getSeenQldtIds();
+            (QLDT_NOTICES || []).forEach(item => seenIds.add(getQldtNoticeId(item)));
+            saveSeenQldtIds(seenIds);
+            updateQldtBadge();
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeQldtModal() {
+            const modal = document.getElementById("qldt-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderWeekStrip() {
+            const strip = document.getElementById("week-strip");
+            const current = normalizeDate(selectedDate);
+            const dayOfWeek = current.getDay();
+            const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(current);
+            monday.setDate(current.getDate() + diffToMonday);
+
+            let html = "";
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const iso = toISODate(d);
+                const isSelected = iso === toISODate(current);
+                const dayClasses = getClassesForDate(d);
+                const dayExams = getExamsForDate(d);
+
+                let dotColor = "";
+                if (dayExams.length > 0 || dayClasses.some(c => c.isCancelled)) {
+                    dotColor = isSelected ? "bg-white" : "bg-rose-500";
+                } else if (dayClasses.some(c => c.isMakeup)) {
+                    dotColor = isSelected ? "bg-white" : "bg-emerald-500";
+                } else if (dayClasses.length > 0) {
+                    dotColor = isSelected ? "bg-white" : "bg-slate-400 dark:bg-slate-500";
+                }
+
+                const btnStyle = isSelected
+                    ? "app-selected-day bg-emerald-500 text-white shadow-sm shadow-emerald-500/25"
+                    : "hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300";
+
+                const labelColor = isSelected ? "text-emerald-100" : "text-slate-400 dark:text-slate-500";
+
+                html += `
+                    <button onclick="jumpToDate('${iso}')" class="w-full max-w-[44px] aspect-square mx-auto flex flex-col items-center justify-center rounded-xl leading-none transition active:scale-95 ${btnStyle}">
+                        <span class="text-[9px] font-bold ${labelColor}">${shortDays[i]}</span>
+                        <span class="text-xs font-extrabold mt-0.5">${d.getDate()}</span>
+                        <span class="w-1 h-1 rounded-full mt-0.5 ${dotColor || 'opacity-0'}"></span>
+                    </button>
+                `;
+            }
+            strip.innerHTML = html;
+        }
+
+        function renderExamCard(exam, showDateHeader = true) {
+            const d = parseISODateLocal(exam.date);
+            const dateVn = exam.date_vn || (d ? formatDDMMYYYY(d) : (exam.date || "Chưa rõ ngày"));
+            const dayLabel = d ? `${dayNames[d.getDay()]}, ${dateVn}` : dateVn;
+            const today = normalizeDate(new Date());
+            const diffDays = d ? Math.round((d - today) / (1000 * 60 * 60 * 24)) : null;
+
+            let countdownBadge = "";
+            if (diffDays !== null) {
+                if (diffDays === 0) countdownBadge = `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black uppercase">Hôm nay</span>`;
+                else if (diffDays > 0) countdownBadge = `<span class="px-2 py-0.5 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-300 border border-rose-500/40 text-[10px] font-bold">Còn ${diffDays} ngày</span>`;
+                else countdownBadge = `<span class="px-2 py-0.5 rounded-lg bg-rose-950/10 dark:bg-rose-950/40 text-rose-700/80 dark:text-rose-300/80 text-[10px] font-bold">Đã thi</span>`;
+            }
+
+            const timeParts = [exam.session, exam.time].filter(Boolean).join(" • ");
+            const sbdText = exam.seat ? `SBD: ${exam.seat}` : "SBD: Chưa có";
+
+            return `
+                <div class="exam-card app-card p-4 rounded-3xl border border-rose-300 border-l-4 border-l-rose-600 shadow-sm transition-colors">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-600/15 text-rose-800 dark:text-rose-200 text-xs font-extrabold rounded-lg">
+                            <span>🕒</span> ${timeParts || "Chưa rõ giờ thi"}
+                        </span>
+                        <span class="shrink-0 px-2.5 py-0.5 bg-rose-600 text-white text-xs font-black uppercase tracking-wider rounded-lg shadow-xs">
+                            THI
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                        <span class="inline-block px-2.5 py-1 bg-rose-600/10 text-rose-800 dark:text-rose-200 border border-rose-500/35 text-xs sm:text-sm font-extrabold rounded-lg">
+                            🪪 ${sbdText}
+                        </span>
+                        ${exam.room ? `<span class="inline-block px-2.5 py-1 bg-white/80 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 border border-rose-400/50 text-xs sm:text-sm font-extrabold rounded-lg">📍 ${exam.room}</span>` : ""}
+                        ${countdownBadge}
+                    </div>
+
+                    <h2 class="text-lg sm:text-xl font-extrabold text-rose-950 dark:text-rose-50 leading-snug mb-1.5">
+                        ${exam.subject}
+                    </h2>
+
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-rose-800/85 dark:text-rose-200/80 font-medium">
+                        <span>${showDateHeader ? `📅 ${dayLabel}` : (exam.type || "Thi kết thúc học phần")}${exam.type && showDateHeader ? ` • ${exam.type}` : ""}</span>
+                        ${exam.code ? `<span class="px-2 py-0.5 rounded bg-rose-600/15 text-[11px] font-mono font-bold text-rose-900 dark:text-rose-100">${exam.code}</span>` : ""}
+                    </div>
+                    ${exam.note ? `<div class="mt-2 pt-2 border-t border-rose-300/60 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 font-semibold">${exam.note}</div>` : ""}
+                </div>
+            `;
+        }
+
+        function renderCard(item, dateStr) {
+            const blossom = isBlossomEnabled();
+            const doraemon = isDoraemonEnabled();
+            const isOnline = (item.room || "").toLowerCase().includes("online");
+            let shiftLabel = `Tiết ${item.periods}`;
+            if (item.periods === "1 - 5") {
+                shiftLabel = "Sáng • Tiết 1 - 5 (07:00 – 11:00)";
+            } else if (item.periods === "6 - 10") {
+                shiftLabel = "Chiều • Tiết 6 - 10 (13:00 – 17:00)";
+            }
+
+            const sessionInfo = dateStr ? getSessionInfoForItem(item, dateStr) : null;
+            const sessionBadge = sessionInfo
+                ? (blossom
+                    ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-700 border border-pink-500/30 text-xs font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`
+                    : (doraemon
+                        ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-500/30 text-xs font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`
+                        : `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 text-xs font-bold">Buổi ${sessionInfo.current} / ${sessionInfo.total}</span>`))
+                : "";
+
+            const roomBadge = isOnline
+                ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25";
+
+            let statusBadge = "";
+            let leftBarColor = blossom ? "border-l-pink-400" : (doraemon ? "border-l-sky-400" : "border-l-slate-300 dark:border-l-slate-700");
+
+            if (item.isCancelled) {
+                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-rose-500/10 text-rose-600 dark:text-rose-500 border-2 border-rose-500 text-xs font-black uppercase tracking-wider rounded-lg">NGHỈ</span>`;
+                leftBarColor = "border-l-rose-500";
+            } else if (item.isMakeup) {
+                statusBadge = `<span class="shrink-0 px-3 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-2 border-emerald-500 text-xs font-black uppercase tracking-wider rounded-lg">HỌC BÙ</span>`;
+                leftBarColor = "border-l-emerald-500";
+            } else if (item.isSub) {
+                statusBadge = `<span class="shrink-0 px-2.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500 text-xs font-bold uppercase tracking-wider rounded-lg">DẠY THAY</span>`;
+                leftBarColor = "border-l-amber-500";
+            } else {
+                leftBarColor = blossom ? "border-l-pink-500" : (doraemon ? "border-l-sky-500" : "border-l-emerald-500/70");
+            }
+
+            const noteColor = item.isCancelled
+                ? "text-rose-600 dark:text-rose-400"
+                : (item.isMakeup ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400");
+
+            return `
+                <div class="app-card bg-white dark:bg-[#0c1322] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 border-l-4 ${leftBarColor} shadow-sm transition-colors">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="app-chip inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg">
+                            <span>🕒</span> ${shiftLabel}
+                        </span>
+                        ${sessionBadge}
+                    </div>
+                    <div class="mb-2.5">
+                        <span class="inline-block px-2.5 py-1 ${roomBadge} text-sm sm:text-base font-extrabold rounded-lg">
+                            ${item.room}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center gap-2 mb-2">
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">${item.subject}</h2>
+                        ${statusBadge}
+                    </div>
+                    <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
+                        <span>GV: <strong class="font-semibold text-slate-700 dark:text-slate-300">${item.lecturer}</strong></span>
+                        <span class="app-chip px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
+                    </div>
+                    ${item.note ? `<div class="app-divider mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs ${noteColor} font-semibold leading-relaxed">${item.note}</div>` : ""}
+                </div>
+            `;
+        }
+
+        function renderExamList(container) {
+            const sorted = [...(EXAMS || [])].sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.time || "").localeCompare(b.time || ""));
+            if (sorted.length === 0) {
+                container.innerHTML = `
+                    <div class="app-card text-center py-12 bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+                        <div class="text-2xl mb-1.5">📝</div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Chưa có lịch thi nào được cập nhật.</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = sorted.map(e => renderExamCard(e, true)).join("");
+        }
+
+        function render() {
+            const weekNum = getWeekNumber(selectedDate);
+            const jsDay = selectedDate.getDay();
+            const currentDateStr = toISODate(selectedDate);
+
+            document.getElementById("current-day-name").innerText = dayNames[jsDay];
+            document.getElementById("current-date").innerText = formatDDMMYYYY(selectedDate);
+            document.getElementById("date-picker").value = currentDateStr;
+
+            const selector = document.getElementById("week-selector");
+            selector.value = (weekNum >= 1 && weekNum <= TOTAL_WEEKS) ? String(weekNum) : "0";
+
+            renderWeekStrip();
+
+            const container = document.getElementById("schedule-container");
+            if (currentView === "exam") {
+                renderExamList(container);
+                return;
+            }
+
+            const examsToday = getExamsForDate(selectedDate);
+            const classes = getClassesForDate(selectedDate);
+
+            if (examsToday.length === 0 && classes.length === 0) {
+                container.innerHTML = `
+                    <div class="app-card text-center py-12 bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm">
+                        <div class="text-2xl mb-1.5">☕</div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Không có lịch học hoặc lịch thi trong ngày này.</p>
+                    </div>`;
+                return;
+            }
+
+            const examHtml = examsToday.map(e => renderExamCard(e, false)).join("");
+            const classHtml = classes.map(c => renderCard(c, currentDateStr)).join("");
+            container.innerHTML = examHtml + classHtml;
+        }
+
+        function jumpToWeek(weekVal) {
+            const w = parseInt(weekVal);
+            if (!w || w < 1) return;
+            const target = new Date(SEMESTER_START);
+            target.setDate(SEMESTER_START.getDate() + (w - 1) * 7);
+            selectedDate = target;
+            render();
+        }
+
+        function jumpToDate(isoStr) {
+            if (!isoStr) return;
+            selectedDate = parseISODateLocal(isoStr) || new Date();
+            render();
+        }
+
+        function changeDay(offset) {
+            selectedDate.setDate(selectedDate.getDate() + offset);
+            render();
+        }
+
+        function resetToday() {
+            selectedDate = new Date();
+            render();
+        }
+
+        initDoraemonDeco();
+        initTheme();
+        initWeekSelector();
+        render();
+        renderQuickJump();
+        updateQldtBadge();
+        updateExamBadge();
+
+        fetch(`updates.json?t=${new Date().getTime()}`)
+            .then(res => res.ok ? res.json() : null)
+            .then(data => {
+                if (data) {
+                    if (Array.isArray(data.base_schedule) && data.base_schedule.length > 0) {
+                        BASE_SCHEDULE.length = 0;
+                        BASE_SCHEDULE.push(...data.base_schedule);
+                    }
+                    if (Array.isArray(data.notices) && data.notices.length > 0) {
+                        LIVE_NOTICES = data.notices;
+                    }
+                    if (Array.isArray(data.qldt_notices)) {
+                        QLDT_NOTICES = data.qldt_notices;
+                    }
+                    if (Array.isArray(data.exams)) {
+                        EXAMS = data.exams;
+                    }
+                    document.getElementById("sync-status").innerText = data.updated_at || "Đã đồng bộ";
+                    render();
+                    renderQuickJump();
+                    updateQldtBadge();
+                    updateExamBadge();
+                }
+            })
+            .catch(() => {
+                document.getElementById("sync-status").innerText = "Chưa tải được updates.json";
+            });
+    </script>
+</body>
+</html>
