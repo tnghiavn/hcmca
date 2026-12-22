@@ -323,10 +323,20 @@
         function updateExamBadge() {
             const badge = document.getElementById("exam-count-badge");
             if (!badge) return;
-            if (EXAMS.length > 0) {
-                badge.innerText = String(EXAMS.length);
+
+            const today = normalizeDate(new Date());
+            const upcomingCount = (EXAMS || []).filter(exam => {
+                const d = parseISODateLocal(exam.date);
+                if (!d) return false;
+                const diffDays = Math.round((d - today) / (1000 * 60 * 60 * 24));
+                return diffDays >= 0;
+            }).length;
+
+            if (upcomingCount > 0) {
+                badge.innerText = String(upcomingCount);
                 badge.classList.remove("hidden");
             } else {
+                badge.innerText = "";
                 badge.classList.add("hidden");
             }
         }
