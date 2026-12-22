@@ -60,6 +60,25 @@
             border-color: #fbcfe8;
         }
 
+        /* Ô ngày thi trên dải 7 ngày: giữ nền đỏ đặc biệt, thêm viền sáng khi đang chọn */
+        .exam-day-pill {
+            background-color: #e11d48 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px -2px rgba(225, 29, 72, 0.42);
+        }
+        .exam-day-pill:hover {
+            background-color: #be123c !important;
+        }
+        .exam-day-selected {
+            background-color: #e11d48 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(244, 63, 94, 0.75), 0 8px 18px -4px rgba(225, 29, 72, 0.65);
+            transform: scale(1.04);
+        }
+        html.dark .exam-day-selected {
+            box-shadow: 0 0 0 2px #fef08a, 0 0 0 4px rgba(244, 63, 94, 0.55), 0 8px 18px -4px rgba(225, 29, 72, 0.7);
+        }
+
         /* Thẻ lịch thi khi xem trong ngày (tab Lịch học): tô đỏ */
         .exam-card {
             background-color: #fff1f2 !important;
@@ -738,9 +757,12 @@
                 const isSelected = iso === toISODate(current);
                 const dayClasses = getClassesForDate(d);
                 const dayExams = getExamsForDate(d);
+                const isExamDay = dayExams.length > 0;
 
                 let dotColor = "";
-                if (dayExams.length > 0 || dayClasses.some(c => c.isCancelled)) {
+                if (isExamDay) {
+                    dotColor = "bg-white";
+                } else if (dayClasses.some(c => c.isCancelled)) {
                     dotColor = isSelected ? "bg-white" : "bg-rose-500";
                 } else if (dayClasses.some(c => c.isMakeup)) {
                     dotColor = isSelected ? "bg-white" : "bg-emerald-500";
@@ -748,11 +770,19 @@
                     dotColor = isSelected ? "bg-white" : "bg-slate-400 dark:bg-slate-500";
                 }
 
-                const btnStyle = isSelected
-                    ? "app-selected-day bg-emerald-500 text-white shadow-sm shadow-emerald-500/25"
-                    : "hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300";
+                let btnStyle = "hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300";
+                let labelColor = "text-slate-400 dark:text-slate-500";
 
-                const labelColor = isSelected ? "text-emerald-100" : "text-slate-400 dark:text-slate-500";
+                if (isExamDay && isSelected) {
+                    btnStyle = "exam-day-selected";
+                    labelColor = "text-rose-100";
+                } else if (isExamDay) {
+                    btnStyle = "exam-day-pill";
+                    labelColor = "text-rose-100";
+                } else if (isSelected) {
+                    btnStyle = "app-selected-day bg-emerald-500 text-white shadow-sm shadow-emerald-500/25";
+                    labelColor = "text-emerald-100";
+                }
 
                 html += `
                     <button onclick="jumpToDate('${iso}')" class="w-full max-w-[44px] aspect-square mx-auto flex flex-col items-center justify-center rounded-xl leading-none transition active:scale-95 ${btnStyle}">
@@ -775,7 +805,6 @@
             const timeParts = [exam.session, exam.time].filter(Boolean).join(" • ");
             const sbdText = exam.seat ? `SBD: ${exam.seat}` : "SBD: Chưa có";
 
-            // Chế độ xem trong ngày (tab Lịch học): luôn tô đỏ
             if (!showDateHeader) {
                 let countdownBadge = "";
                 if (diffDays !== null) {
@@ -811,10 +840,6 @@
                 `;
             }
 
-            // Tab Lịch thi:
-            // - bucket === "nearest": ĐỎ (ngày thi tới gần nhất)
-            // - bucket === "upcoming": XANH LÁ (các lịch thi sắp tới)
-            // - bucket === "past": ĐEN (các lịch thi đã thi)
             let cardCls = "exam-nearest border-l-4";
             let timeCls = "bg-rose-600/15 text-rose-900 dark:text-rose-100";
             let tagHtml = `<span class="shrink-0 px-2.5 py-0.5 bg-rose-600 text-white text-xs font-black uppercase tracking-wider rounded-lg">THI</span>`;
