@@ -1,5 +1,5 @@
 {
-  "updated_at": "10:56 ngày 23/12/2026",
+  "updated_at": "15:54 ngày 23/12/2026",
   "notices": [
     {
       "type": "cancel",
@@ -526,7 +526,7 @@
       "time": "7 giờ 30",
       "attempt": "1",
       "batch": "1",
-      "seat": "041",
+      "seat": "",
       "room": "Hội trường C2-1",
       "type": "Viết",
       "note": ""
