@@ -1,5 +1,5 @@
 {
-  "updated_at": "15:53 ngày 25/12/2026",
+  "updated_at": "19:23 ngày 25/12/2026",
   "notices": [
     {
       "type": "cancel",
@@ -161,6 +161,18 @@
       "type": "makeup",
       "code": "0126000436",
       "subject": "Xử lý tình huống chính trị",
+      "orig_date": "2026-11-27",
+      "orig_date_vn": "27/11/2026",
+      "date": "2026-12-31",
+      "periods": "1 - 5",
+      "room": "Hội trường B4-1",
+      "reason": "dạy bù 27/11/2026",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "type": "makeup",
+      "code": "0126000436",
+      "subject": "Xử lý tình huống chính trị",
       "orig_date": "2026-12-16",
       "orig_date_vn": "16/12/2026",
       "date": "2026-12-23",
@@ -268,6 +280,12 @@
       "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
     },
     {
+      "title": "Phòng QLĐT thông báo lịch dạy bù như sau: Thứ 5; Ngày 31/12/2026; Tiết: 1 - 5, học phần Xử lý tình huống chính trị cho lớp0126000436, giảng viên: , phòng cấp: . Trân trọng. (Nhấn để đánh dấu đã xem)",
+      "date": "31/12/2026",
+      "dept": "Phòng QLĐT",
+      "url": "https://sinhvien-hcmca.digitaledu.vn/CanhBao/Index"
+    },
+    {
       "title": "Phòng CTSV thông báo lịch dạy bù/dạy tăng cường như sau: Thứ 2; Ngày 14/09/2026; Tiết: 1 - 5, học phần Chính trị học so sánh cho lớp0126000216, giảng viên: , phòng cấp: . Trân trọng.",
       "date": "14/09/2026",
       "dept": "Phòng CTSV",
@@ -354,6 +372,17 @@
       "start": "2026-12-28",
       "end": "2027-01-03",
       "day": 4,
+      "periods": "1 - 5",
+      "room": "Hội trường B4-1",
+      "lecturer": "Hoàng Văn Tú"
+    },
+    {
+      "subject": "Xử lý tình huống chính trị",
+      "code": "0126000436",
+      "credits": 3,
+      "start": "2026-12-28",
+      "end": "2027-01-03",
+      "day": 5,
       "periods": "1 - 5",
       "room": "Hội trường B4-1",
       "lecturer": "Hoàng Văn Tú"
